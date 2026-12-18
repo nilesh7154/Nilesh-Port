@@ -51,6 +51,22 @@ export const PROFILE = {
   ],
   avatarWebp: "/optimized/profile-avatar.webp",
   contactBannerWebp: "/optimized/contact-banner.webp",
+  contactBanners: [
+    {
+      src: "/optimized/contact-banner.webp",
+      alt: "Human hand connecting with glowing digital mesh hand",
+      label: "Digital Touch",
+      width: 728,
+      height: 408,
+    },
+    {
+      src: "/optimized/contact-portal.webp",
+      alt: "Wireframe hand connecting with human fingertip through circuit portal",
+      label: "Circuit Portal",
+      width: 880,
+      height: 493,
+    },
+  ],
 };
 
 export const PRIMARY_SOCIALS = [

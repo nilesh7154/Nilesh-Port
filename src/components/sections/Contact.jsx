@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import emailjs from "emailjs-com";
-import { motion as Motion } from "framer-motion";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
 import {
   LuCopy,
   LuExternalLink,
@@ -15,6 +15,125 @@ import SpotlightCard from "../common/SpotlightCard";
 import { useToast } from "../common/ToastProvider";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function ConnectionVisualBanner() {
+  const prefersReducedMotion = useReducedMotion();
+  const [bannerIndex, setBannerIndex] = useState(0);
+  const banners = PROFILE.contactBanners || [
+    {
+      src: PROFILE.contactBannerWebp,
+      alt: "Hands connecting digitally",
+      label: "Connect",
+      width: 728,
+      height: 408,
+    },
+  ];
+  const current = banners[bannerIndex] || banners[0];
+
+  useEffect(() => {
+    if (prefersReducedMotion || banners.length < 2) return undefined;
+    const timer = setInterval(() => {
+      setBannerIndex((prev) => (prev + 1) % banners.length);
+    }, 5200);
+    return () => clearInterval(timer);
+  }, [prefersReducedMotion, banners.length]);
+
+  return (
+    <div className="relative w-full aspect-[16/9] overflow-hidden group/banner bg-[#070B14]">
+      <AnimatePresence mode="wait">
+        <Motion.img
+          key={current.src}
+          src={current.src}
+          alt={current.alt}
+          width={current.width}
+          height={current.height}
+          loading="lazy"
+          decoding="async"
+          initial={
+            prefersReducedMotion
+              ? false
+              : { opacity: 0, scale: 1.09, filter: "brightness(0.82)" }
+          }
+          animate={{ opacity: 1, scale: 1.02, filter: "brightness(1)" }}
+          exit={
+            prefersReducedMotion
+              ? undefined
+              : { opacity: 0, scale: 0.98, filter: "brightness(0.85)" }
+          }
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover/banner:scale-105"
+        />
+      </AnimatePresence>
+
+      {/* Subtle connection spark ring where fingertips touch */}
+      {!prefersReducedMotion && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <Motion.div
+            animate={{ scale: [0.85, 1.35, 0.85], opacity: [0.18, 0.42, 0.18] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+            className="w-24 h-24 rounded-full blur-xl"
+            style={{
+              background:
+                "radial-gradient(circle, var(--accent-primary), transparent 70%)",
+            }}
+          />
+        </div>
+      )}
+
+      {/* Smooth horizontal scan beam on hover */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full group-hover/banner:translate-x-[340%] transition-transform duration-1000 ease-in-out"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.22), transparent)",
+        }}
+      />
+
+      {/* Bottom fade into card surface */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16"
+        style={{
+          background: "linear-gradient(to top, var(--card-glass), transparent)",
+        }}
+      />
+
+      {/* Switcher dots for the two connection artworks */}
+      {banners.length > 1 && (
+        <div
+          className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
+          style={{
+            backgroundColor: "var(--glass-bg)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          {banners.map((banner, idx) => {
+            const active = idx === bannerIndex;
+            return (
+              <button
+                key={banner.src}
+                type="button"
+                onClick={() => setBannerIndex(idx)}
+                aria-label={`Show ${banner.label} artwork`}
+                className="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
+                style={{
+                  width: active ? "18px" : "7px",
+                  backgroundColor: active
+                    ? "var(--accent-primary)"
+                    : "var(--text-muted)",
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Contact() {
   const formRef = useRef(null);
@@ -132,15 +251,7 @@ export default function Contact() {
           {/* Left: Direct Channels */}
           <SpotlightCard className="lg:col-span-5 overflow-hidden flex flex-col justify-between">
             <div>
-              <img
-                src={PROFILE.contactBannerWebp}
-                alt={`${PROFILE.name} — Connect`}
-                width={880}
-                height={480}
-                loading="lazy"
-                decoding="async"
-                className="w-full aspect-[11/6] object-cover object-top"
-              />
+              <ConnectionVisualBanner />
 
               <div className="p-6 space-y-5">
                 <div
