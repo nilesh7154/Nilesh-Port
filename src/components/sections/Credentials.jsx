@@ -61,7 +61,7 @@ export default function Credentials() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: idx * 0.05 }}
             >
-              <SpotlightCard as="article" className="p-6 h-full flex flex-col justify-between">
+              <SpotlightCard hoverLift as="article" className="p-6 h-full flex flex-col justify-between">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span
@@ -347,10 +347,15 @@ export default function Credentials() {
                     Repository Language Distribution
                   </p>
                   <div className="h-2.5 w-full rounded-full overflow-hidden flex gap-0.5 mb-2.5">
-                    {github.languages.map((lang) => (
-                      <div
+                    {github.languages.map((lang, idx) => (
+                      <Motion.div
                         key={lang.name}
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.55, delay: idx * 0.07, ease: "easeOut" }}
                         title={`${lang.name}: ${lang.percentage}%`}
+                        className="origin-left h-full"
                         style={{
                           width: `${lang.percentage}%`,
                           backgroundColor:

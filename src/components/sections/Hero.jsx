@@ -1,5 +1,11 @@
-import { useEffect, useRef } from "react";
-import { motion as Motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion as Motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { FaGithub, FaJava, FaLinkedin, FaReact } from "react-icons/fa";
 import { SiPostgresql, SiSpringboot } from "react-icons/si";
 import {
@@ -154,24 +160,50 @@ const FLOATING_TECH = [
 
 export default function Hero({ onNavigate, onOpenResume }) {
   const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef(null);
+  const [roleIndex, setRoleIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const glowParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return undefined;
+    const interval = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % PROFILE.roles.length);
+    }, 3200);
+    return () => clearInterval(interval);
+  }, [prefersReducedMotion]);
 
   return (
     <section
       id="home"
+      ref={heroRef}
       className="relative min-h-[calc(100vh-4.5rem)] flex items-center py-14 sm:py-20 px-4 sm:px-6 overflow-hidden bg-arch-grid"
     >
       <ConstellationCanvas />
 
-      {/* Ambient gradient lighting */}
-      <div
+      {/* Ambient gradient lighting with subtle scroll parallax */}
+      <Motion.div
         aria-hidden="true"
+        style={
+          prefersReducedMotion
+            ? { background: "var(--accent-primary)" }
+            : { background: "var(--accent-primary)", y: glowParallaxY }
+        }
         className="pointer-events-none absolute -top-32 left-1/4 w-[460px] h-[460px] rounded-full blur-[120px] opacity-25"
-        style={{ background: "var(--accent-primary)" }}
       />
-      <div
+      <Motion.div
         aria-hidden="true"
+        style={
+          prefersReducedMotion
+            ? { background: "var(--accent-secondary)" }
+            : { background: "var(--accent-secondary)", y: portraitParallaxY }
+        }
         className="pointer-events-none absolute -bottom-32 right-1/5 w-[420px] h-[420px] rounded-full blur-[120px] opacity-20"
-        style={{ background: "var(--accent-secondary)" }}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
@@ -191,10 +223,18 @@ export default function Hero({ onNavigate, onOpenResume }) {
                 color: "var(--accent-highlight)",
               }}
             >
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: "var(--accent-highlight)" }}
-              />
+              <span className="relative flex w-2 h-2">
+                {!prefersReducedMotion && (
+                  <span
+                    className="absolute inset-0 rounded-full animate-soft-ping"
+                    style={{ backgroundColor: "var(--accent-highlight)" }}
+                  />
+                )}
+                <span
+                  className="relative w-2 h-2 rounded-full"
+                  style={{ backgroundColor: "var(--accent-highlight)" }}
+                />
+              </span>
               {PROFILE.availability}
             </span>
             <span
@@ -210,27 +250,49 @@ export default function Hero({ onNavigate, onOpenResume }) {
             </span>
           </Motion.div>
 
-          <Motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.06 }}
-            className="space-y-3"
-          >
-            <h1
-              className="font-heading text-fluid-hero font-bold tracking-tight"
-              style={{ color: "var(--text-primary)" }}
-            >
-              Hi, I&apos;m{" "}
-              <span className="gradient-text-brand">{PROFILE.shortName}.</span>
-            </h1>
+          <div className="space-y-3">
+            <div className="overflow-hidden">
+              <Motion.h1
+                initial={prefersReducedMotion ? false : { y: "100%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="font-heading text-fluid-hero font-bold tracking-tight"
+                style={{ color: "var(--text-primary)" }}
+              >
+                Hi, I&apos;m{" "}
+                <span className="gradient-text-brand">{PROFILE.shortName}.</span>
+              </Motion.h1>
+            </div>
 
-            <p
-              className="font-heading text-lg sm:text-2xl font-semibold"
-              style={{ color: "var(--text-primary)" }}
-            >
-              {PROFILE.roleTitle}
-            </p>
-          </Motion.div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p
+                className="font-heading text-lg sm:text-2xl font-semibold"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {PROFILE.roleTitle}
+              </p>
+              <span
+                className="font-mono-code inline-flex items-center px-3 py-1 rounded-lg border text-xs overflow-hidden min-w-[185px] justify-center"
+                style={{
+                  backgroundColor: "var(--bg-elevated)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--accent-primary)",
+                }}
+              >
+                <AnimatePresence mode="wait">
+                  <Motion.span
+                    key={PROFILE.roles[roleIndex]}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {PROFILE.roles[roleIndex]}
+                  </Motion.span>
+                </AnimatePresence>
+              </span>
+            </div>
+          </div>
 
           <Motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
@@ -350,6 +412,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.55, delay: 0.1 }}
+          style={prefersReducedMotion ? undefined : { y: portraitParallaxY }}
           className="lg:col-span-5 flex justify-center"
         >
           <div className="relative w-64 sm:w-72 md:w-80">
@@ -409,16 +472,18 @@ export default function Hero({ onNavigate, onOpenResume }) {
       </div>
 
       {/* Scroll indicator */}
-      <button
+      <Motion.button
         type="button"
         onClick={() => onNavigate("about")}
         aria-label="Scroll to About section"
+        animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
         className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 items-center gap-2 font-mono-code text-xs uppercase tracking-widest cursor-pointer transition hover:opacity-80"
         style={{ color: "var(--text-secondary)" }}
       >
         <span>Scroll</span>
         <LuArrowDown style={{ color: "var(--accent-primary)" }} />
-      </button>
+      </Motion.button>
     </section>
   );
 }

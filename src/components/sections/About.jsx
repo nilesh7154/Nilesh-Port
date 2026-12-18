@@ -1,4 +1,5 @@
-import { motion as Motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion as Motion, useInView, useReducedMotion } from "framer-motion";
 import {
   LuCompass,
   LuCopy,
@@ -14,6 +15,36 @@ import SpotlightCard from "../common/SpotlightCard";
 import { useToast } from "../common/ToastProvider";
 
 const INTEREST_ICONS = [LuLayers, LuCompass, LuShieldCheck, LuUsers];
+
+function AnimatedCgpa({ target = 8.01 }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const prefersReducedMotion = useReducedMotion();
+  const [val, setVal] = useState(target);
+
+  useEffect(() => {
+    if (!inView || prefersReducedMotion) return undefined;
+    let rafId;
+    const duration = 850;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(target * eased);
+      if (t < 1) rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [inView, prefersReducedMotion, target]);
+
+  return (
+    <span ref={ref} className="font-mono-code font-semibold" style={{ color: "var(--accent-highlight)" }}>
+      {val.toFixed(2)} CGPA
+    </span>
+  );
+}
 
 export default function About({ onOpenResume }) {
   const { notify } = useToast();
@@ -43,10 +74,17 @@ export default function About({ onOpenResume }) {
         {/* Editorial Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           {/* Primary Profile Narrative */}
-          <SpotlightCard
-            as="article"
-            className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between"
+          <Motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45 }}
+            className="md:col-span-7"
           >
+            <SpotlightCard
+              as="article"
+              className="p-6 sm:p-8 flex flex-col justify-between h-full"
+            >
             <div className="space-y-4">
               <span
                 className="font-mono-code text-xs uppercase tracking-wider inline-block"
@@ -100,11 +138,18 @@ export default function About({ onOpenResume }) {
                 <span>Preview Resume</span>
               </button>
             </div>
-          </SpotlightCard>
+            </SpotlightCard>
+          </Motion.div>
 
           {/* Right Column: Snapshot + Leadership */}
-          <div className="md:col-span-5 grid gap-6">
-            <SpotlightCard className="p-6">
+          <Motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, delay: 0.06 }}
+            className="md:col-span-5 grid gap-6"
+          >
+            <SpotlightCard hoverLift className="p-6">
               <div className="flex items-start gap-3.5">
                 <span
                   className="p-3 rounded-xl border shrink-0"
@@ -130,13 +175,13 @@ export default function About({ onOpenResume }) {
                     B.E. Computer Science &amp; Engineering (2026)
                   </h3>
                   <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-                    8.01 CGPA · Based in {PROFILE.location} (Hometown: {PROFILE.hometown})
+                    <AnimatedCgpa target={8.01} /> · Based in {PROFILE.location} (Hometown: {PROFILE.hometown})
                   </p>
                 </div>
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="p-6">
+            <SpotlightCard hoverLift className="p-6">
               <div className="flex items-start gap-3.5">
                 <span
                   className="p-3 rounded-xl border shrink-0"
@@ -170,7 +215,7 @@ export default function About({ onOpenResume }) {
                 </div>
               </div>
             </SpotlightCard>
-          </div>
+          </Motion.div>
 
           {/* Bottom 4 Engineering Interest Bento Tiles */}
           <div className="md:col-span-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -184,7 +229,7 @@ export default function About({ onOpenResume }) {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
                 >
-                  <SpotlightCard className="p-5 h-full">
+                  <SpotlightCard hoverLift className="p-5 h-full">
                     <Icon
                       className="text-xl mb-3"
                       style={{ color: idx % 2 === 0 ? "var(--accent-primary)" : "var(--accent-secondary)" }}

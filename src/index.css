@@ -97,7 +97,15 @@ body {
 }
 
 .gradient-text-brand {
-  background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary) 55%, var(--accent-highlight));
+  background: linear-gradient(
+    120deg,
+    var(--accent-primary),
+    var(--accent-secondary) 45%,
+    var(--accent-highlight) 85%,
+    var(--accent-primary)
+  );
+  background-size: 220% 220%;
+  animation: gradientFlow 7s ease-in-out infinite;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -110,6 +118,15 @@ body {
 }
 
 /* Subtle keyframes */
+@keyframes gradientFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 @keyframes floatGentle {
   0%, 100% {
     transform: translateY(0px);
@@ -136,6 +153,17 @@ body {
   }
 }
 
+@keyframes softPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  80%, 100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
 .animate-float-gentle {
   animation: floatGentle 5.5s ease-in-out infinite;
 }
@@ -144,13 +172,19 @@ body {
   animation: dataPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.animate-soft-ping {
+  animation: softPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .gradient-text-brand,
   .animate-float-gentle,
-  .animate-data-pulse {
+  .animate-data-pulse,
+  .animate-soft-ping {
     animation: none !important;
   }
 }

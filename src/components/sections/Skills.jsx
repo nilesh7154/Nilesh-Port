@@ -150,18 +150,29 @@ export default function Skills() {
 
         {/* Active Skill Engineering Note Inspector */}
         <div
-          className="max-w-3xl mx-auto mb-10 px-4 py-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
+          className="max-w-3xl mx-auto mb-10 px-4 py-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm overflow-hidden"
           style={{
             backgroundColor: "var(--bg-secondary)",
             borderColor: "var(--border-subtle)",
           }}
         >
-          <span className="font-mono-code font-semibold" style={{ color: "var(--accent-primary)" }}>
-            {hoveredSkill.name}:
-          </span>
-          <span className="flex-1 min-w-[220px]" style={{ color: "var(--text-secondary)" }}>
-            {hoveredSkill.note}
-          </span>
+          <AnimatePresence mode="wait">
+            <Motion.div
+              key={hoveredSkill.name}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className="flex flex-wrap items-center justify-between gap-2 w-full"
+            >
+              <span className="font-mono-code font-semibold" style={{ color: "var(--accent-primary)" }}>
+                {hoveredSkill.name}:
+              </span>
+              <span className="flex-1 min-w-[220px]" style={{ color: "var(--text-secondary)" }}>
+                {hoveredSkill.note}
+              </span>
+            </Motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Skills Bento Grid */}
@@ -213,13 +224,15 @@ export default function Skills() {
                       const isSelected = hoveredSkill.name === skill.name;
 
                       return (
-                        <button
+                        <Motion.button
                           key={skill.name}
                           type="button"
+                          whileHover={{ y: -2 }}
+                          whileTap={{ scale: 0.985 }}
                           onMouseEnter={() => setHoveredSkill(skill)}
                           onFocus={() => setHoveredSkill(skill)}
                           onClick={() => setHoveredSkill(skill)}
-                          className="group text-left p-3.5 rounded-xl border transition-all duration-200 cursor-pointer hover:-translate-y-0.5"
+                          className="group text-left p-3.5 rounded-xl border transition-colors duration-200 cursor-pointer"
                           style={{
                             backgroundColor: isSelected
                               ? "var(--bg-elevated)"
@@ -231,7 +244,7 @@ export default function Skills() {
                         >
                           <div className="flex items-center gap-3">
                             <Icon
-                              className="text-xl shrink-0"
+                              className="text-xl shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
                               style={{ color: entry.color }}
                             />
                             <span
@@ -247,7 +260,7 @@ export default function Skills() {
                           >
                             {skill.note}
                           </p>
-                        </button>
+                        </Motion.button>
                       );
                     })}
                   </div>
@@ -304,7 +317,7 @@ export default function Skills() {
                     onMouseEnter={() => setActiveNodeId(node.id)}
                     onFocus={() => setActiveNodeId(node.id)}
                     onClick={() => setActiveNodeId(node.id)}
-                    className="w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between"
+                    className="relative w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between overflow-hidden"
                     style={{
                       backgroundColor: active
                         ? "var(--bg-elevated)"
@@ -312,12 +325,18 @@ export default function Skills() {
                       borderColor: active
                         ? "var(--accent-primary)"
                         : "var(--border-subtle)",
-                      boxShadow: active
-                        ? "0 0 0 1px var(--accent-primary)"
-                        : "none",
                     }}
                   >
-                    <div>
+                    {active && (
+                      <Motion.span
+                        layoutId="archActiveNodeRing"
+                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-xl border-2"
+                        style={{ borderColor: "var(--accent-primary)" }}
+                      />
+                    )}
+                    <div className="relative z-10">
                       <span
                         className="font-mono-code text-[11px] font-semibold"
                         style={{
@@ -336,7 +355,7 @@ export default function Skills() {
                       </div>
                     </div>
                     <div
-                      className="font-mono-code text-[11px] mt-2 leading-snug"
+                      className="relative z-10 font-mono-code text-[11px] mt-2 leading-snug"
                       style={{ color: "var(--accent-primary)" }}
                     >
                       {node.tech}
@@ -376,53 +395,64 @@ export default function Skills() {
 
           {/* Layer Detail Readout */}
           <div
-            className="p-5 rounded-xl border grid md:grid-cols-12 gap-4 items-center"
+            className="p-5 rounded-xl border overflow-hidden"
             style={{
               backgroundColor: "var(--bg-secondary)",
               borderColor: "var(--border-subtle)",
             }}
           >
-            <div className="md:col-span-8 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="font-mono-code text-xs px-2.5 py-0.5 rounded-md font-semibold"
-                  style={{
-                    backgroundColor: "var(--bg-elevated)",
-                    color: "var(--accent-primary)",
-                  }}
-                >
-                  Layer {activeNode.step} · {activeNode.name}
-                </span>
-                <span
-                  className="text-xs font-medium"
-                  style={{ color: "var(--accent-highlight)" }}
-                >
-                  {activeNode.role}
-                </span>
-              </div>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: "var(--text-secondary)" }}
+            <AnimatePresence mode="wait">
+              <Motion.div
+                key={activeNode.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2 }}
+                className="grid md:grid-cols-12 gap-4 items-center"
               >
-                {activeNode.details}
-              </p>
-            </div>
+                <div className="md:col-span-8 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="font-mono-code text-xs px-2.5 py-0.5 rounded-md font-semibold"
+                      style={{
+                        backgroundColor: "var(--bg-elevated)",
+                        color: "var(--accent-primary)",
+                      }}
+                    >
+                      Layer {activeNode.step} · {activeNode.name}
+                    </span>
+                    <span
+                      className="text-xs font-medium"
+                      style={{ color: "var(--accent-highlight)" }}
+                    >
+                      {activeNode.role}
+                    </span>
+                  </div>
+                  <p
+                    className="text-sm leading-relaxed"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    {activeNode.details}
+                  </p>
+                </div>
 
-            <div className="md:col-span-4 flex flex-wrap md:justify-end gap-1.5">
-              {activeNode.projects.map((proj) => (
-                <span
-                  key={proj}
-                  className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg border"
-                  style={{
-                    backgroundColor: "var(--bg-card)",
-                    borderColor: "var(--border-subtle)",
-                    color: "var(--text-primary)",
-                  }}
-                >
-                  {proj}
-                </span>
-              ))}
-            </div>
+                <div className="md:col-span-4 flex flex-wrap md:justify-end gap-1.5">
+                  {activeNode.projects.map((proj) => (
+                    <span
+                      key={proj}
+                      className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg border"
+                      style={{
+                        backgroundColor: "var(--bg-card)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      {proj}
+                    </span>
+                  ))}
+                </div>
+              </Motion.div>
+            </AnimatePresence>
           </div>
         </SpotlightCard>
       </div>

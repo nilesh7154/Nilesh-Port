@@ -5,7 +5,9 @@ export default function SpotlightCard({
   children,
   className = "",
   tilt = false,
+  hoverLift = false,
   as: Component = "div",
+  style: externalStyle,
   ...props
 }) {
   const cardRef = useRef(null);
@@ -49,6 +51,9 @@ export default function SpotlightCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      whileHover={
+        hoverLift && !prefersReducedMotion ? { y: -4 } : undefined
+      }
       animate={
         tilt && !prefersReducedMotion
           ? {
@@ -62,6 +67,7 @@ export default function SpotlightCard({
         transformStyle: tilt ? "preserve-3d" : undefined,
         backgroundColor: "var(--card-glass)",
         borderColor: "var(--border-subtle)",
+        ...externalStyle,
       }}
       className={`relative overflow-hidden rounded-2xl border backdrop-blur-md transition-colors duration-300 ${className}`}
       {...props}
@@ -75,6 +81,22 @@ export default function SpotlightCard({
           background: `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, var(--spotlight-color), transparent 45%)`,
         }}
       />
+
+      {/* Pointer-following animated hairline border beam */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300"
+        style={{
+          opacity: coords.active ? 0.9 : 0,
+          padding: "1px",
+          background: `radial-gradient(280px circle at ${coords.x}px ${coords.y}px, var(--accent-primary), transparent 60%)`,
+          WebkitMask:
+            "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+          WebkitMaskComposite: "xor",
+          maskComposite: "exclude",
+        }}
+      />
+
       <div className="relative z-10 h-full">{children}</div>
     </MotionTag>
   );

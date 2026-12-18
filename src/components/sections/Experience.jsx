@@ -55,14 +55,19 @@ export default function Experience() {
               {/* Timeline dot */}
               <span
                 aria-hidden="true"
-                className="absolute -left-[25px] sm:-left-[33px] top-6 w-4 h-4 rounded-full border-4"
+                className="absolute -left-[25px] sm:-left-[33px] top-6 w-4 h-4 rounded-full border-4 flex items-center justify-center"
                 style={{
                   backgroundColor: "var(--accent-primary)",
                   borderColor: "var(--bg-main)",
                 }}
-              />
+              >
+                <span
+                  className="absolute inset-0 rounded-full animate-soft-ping"
+                  style={{ backgroundColor: "var(--accent-primary)" }}
+                />
+              </span>
 
-              <SpotlightCard as="article" className="p-6 sm:p-7">
+              <SpotlightCard hoverLift as="article" className="p-6 sm:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
