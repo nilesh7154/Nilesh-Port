@@ -20,8 +20,8 @@ const navItems = [
   { name: "About", to: "about", icon: FaUser },
   { name: "Education", to: "education", icon: FaGraduationCap },
   { name: "Skills", to: "skills", icon: FaLaptopCode },
+  { name: "Credentials", to: "credentials", icon: FaAward },
   { name: "Projects", to: "project", icon: FaProjectDiagram },
-  { name: "Certifications", to: "certifications", icon: FaAward },
   { name: "Contact", to: "contact", icon: FaEnvelope },
 ];
 
