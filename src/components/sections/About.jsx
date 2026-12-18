@@ -1,13 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { motion as Motion, useInView, useReducedMotion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   LuCompass,
   LuCopy,
   LuFileText,
-  LuGraduationCap,
   LuLayers,
   LuShieldCheck,
   LuUsers,
+  LuWrench,
 } from "react-icons/lu";
 import { ABOUT_DATA, PROFILE } from "../../data/portfolioData";
 import SectionHeading from "../common/SectionHeading";
@@ -15,36 +14,6 @@ import SpotlightCard from "../common/SpotlightCard";
 import { useToast } from "../common/ToastProvider";
 
 const INTEREST_ICONS = [LuLayers, LuCompass, LuShieldCheck, LuUsers];
-
-function AnimatedCgpa({ target = 8.01 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
-  const prefersReducedMotion = useReducedMotion();
-  const [val, setVal] = useState(target);
-
-  useEffect(() => {
-    if (!inView || prefersReducedMotion) return undefined;
-    let rafId;
-    const duration = 850;
-    const start = performance.now();
-
-    const tick = (now) => {
-      const t = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setVal(target * eased);
-      if (t < 1) rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [inView, prefersReducedMotion, target]);
-
-  return (
-    <span ref={ref} className="font-mono-code font-semibold" style={{ color: "var(--accent-highlight)" }}>
-      {val.toFixed(2)} CGPA
-    </span>
-  );
-}
 
 export default function About({ onOpenResume }) {
   const { notify } = useToast();
@@ -85,63 +54,63 @@ export default function About({ onOpenResume }) {
               as="article"
               className="p-6 sm:p-8 flex flex-col justify-between h-full"
             >
-            <div className="space-y-4">
-              <span
-                className="font-mono-code text-xs uppercase tracking-wider inline-block"
-                style={{ color: "var(--accent-highlight)" }}
-              >
-                Professional Summary
-              </span>
-              <p
-                className="text-base sm:text-lg leading-relaxed"
-                style={{ color: "var(--text-primary)" }}
-              >
-                {ABOUT_DATA.summary}
-              </p>
-              <p
-                className="text-sm sm:text-base leading-relaxed"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                {ABOUT_DATA.objective}
-              </p>
-            </div>
+              <div className="space-y-4">
+                <span
+                  className="font-mono-code text-xs uppercase tracking-wider inline-block"
+                  style={{ color: "var(--accent-highlight)" }}
+                >
+                  Professional Summary
+                </span>
+                <p
+                  className="text-base sm:text-lg leading-relaxed"
+                  style={{ color: "var(--text-primary)" }}
+                >
+                  {ABOUT_DATA.summary}
+                </p>
+                <p
+                  className="text-sm sm:text-base leading-relaxed"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  {ABOUT_DATA.objective}
+                </p>
+              </div>
 
-            <div
-              className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t"
-              style={{ borderColor: "var(--border-subtle)" }}
-            >
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition hover:opacity-85"
-                style={{
-                  backgroundColor: "var(--bg-elevated)",
-                  borderColor: "var(--border-subtle)",
-                  color: "var(--text-primary)",
-                }}
+              <div
+                className="flex flex-wrap items-center gap-3 mt-6 pt-5 border-t"
+                style={{ borderColor: "var(--border-subtle)" }}
               >
-                <LuCopy style={{ color: "var(--accent-primary)" }} />
-                <span>Copy {PROFILE.email}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition hover:opacity-85"
+                  style={{
+                    backgroundColor: "var(--bg-elevated)",
+                    borderColor: "var(--border-subtle)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  <LuCopy style={{ color: "var(--accent-primary)" }} />
+                  <span>Copy {PROFILE.email}</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition hover:opacity-85"
-                style={{
-                  backgroundColor: "transparent",
-                  borderColor: "var(--border-subtle)",
-                  color: "var(--accent-primary)",
-                }}
-              >
-                <LuFileText />
-                <span>Preview Resume</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs sm:text-sm font-medium cursor-pointer transition hover:opacity-85"
+                  style={{
+                    backgroundColor: "transparent",
+                    borderColor: "var(--border-subtle)",
+                    color: "var(--accent-primary)",
+                  }}
+                >
+                  <LuFileText />
+                  <span>Preview Resume</span>
+                </button>
+              </div>
             </SpotlightCard>
           </Motion.div>
 
-          {/* Right Column: Snapshot + Leadership */}
+          {/* Right Column: Engineering Approach + Leadership */}
           <Motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -159,26 +128,26 @@ export default function About({ onOpenResume }) {
                     color: "var(--accent-primary)",
                   }}
                 >
-                  <LuGraduationCap className="text-xl" />
+                  <LuWrench className="text-xl" />
                 </span>
                 <div>
                   <span
                     className="font-mono-code text-xs uppercase tracking-wider"
                     style={{ color: "var(--accent-primary)" }}
                   >
-                    Academic Standing
+                    How I Build
                   </span>
                   <h3
                     className="font-heading font-bold text-lg mt-1"
                     style={{ color: "var(--text-primary)" }}
                   >
-                    B.E. Computer Science &amp; Engineering (2022 – 2026)
+                    {ABOUT_DATA.approach.title}
                   </h3>
-                  <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-                    <AnimatedCgpa target={8.01} /> (74.70%) · KBCNMU, Jalgaon
-                  </p>
-                  <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-                    Shri Jaykumar Rawal Institute of Technology, Dondaicha
+                  <p
+                    className="text-sm mt-1.5 leading-relaxed"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    {ABOUT_DATA.approach.detail}
                   </p>
                 </div>
               </div>
@@ -235,7 +204,12 @@ export default function About({ onOpenResume }) {
                   <SpotlightCard hoverLift className="p-5 h-full">
                     <Icon
                       className="text-xl mb-3"
-                      style={{ color: idx % 2 === 0 ? "var(--accent-primary)" : "var(--accent-secondary)" }}
+                      style={{
+                        color:
+                          idx % 2 === 0
+                            ? "var(--accent-primary)"
+                            : "var(--accent-secondary)",
+                      }}
                     />
                     <h3
                       className="font-heading font-bold text-base mb-1.5"

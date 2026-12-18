@@ -127,27 +127,32 @@ export const ABOUT_DATA = {
   eyebrow: "Engineering Profile",
   title: "About Me",
   subtitle:
-    "Focused on clean backend architecture, predictable REST APIs, and responsive user interfaces.",
+    "Software engineer focused on maintainable backend design, clean data modeling, and responsive user experiences.",
   summary:
-    "I am a 2026 Computer Science & Engineering graduate specializing in Java backend engineering and React-based full-stack development. My work centers on building secure, maintainable web applications backed by Spring Boot, relational schemas, and automated unit tests.",
+    "I enjoy turning complex product workflows into well-structured backend services and intuitive web interfaces. My approach balances clean architecture, defensive validation, and dependable automated verification.",
   objective:
-    "Seeking an entry-level Software Engineer or Java Full Stack Developer role where I can contribute production-ready APIs, collaborate across agile teams, and grow in distributed backend architecture.",
+    "Seeking an entry-level Software Engineer or Java Full Stack role where I can contribute clean production code, learn from experienced engineers, and build reliable user-facing systems.",
+  approach: {
+    title: "Engineering Approach",
+    detail:
+      "Modular MVC layering, explicit DTO boundaries, consistent error handling, and rapid debugging across full-stack workflows.",
+  },
   interests: [
     {
       title: "Backend Architecture",
-      detail: "Layered MVC services, stateless JWT security, and concurrency-safe transactions.",
+      detail: "Clean service boundaries, stateless auth flows, and concurrency-safe transactions.",
     },
     {
       title: "Full-Stack Integration",
-      detail: "Connecting RESTful Spring Boot endpoints cleanly to modular React interfaces.",
+      detail: "Bridging RESTful backends smoothly with predictable, responsive client interfaces.",
     },
     {
       title: "Low-Level System Design",
-      detail: "Designing reliable domain models, validation flows, and clean exception handling.",
+      detail: "Modeling domain entities, validation rules, and resilient state transitions.",
     },
     {
-      title: "Automated Quality",
-      detail: "Writing unit and integration tests with JUnit 5 and Mockito for predictable releases.",
+      title: "Engineering Craft",
+      detail: "Automated verification, readable code reviews, and continuous problem-solving.",
     },
   ],
   leadership: {
@@ -839,30 +844,6 @@ export const GITHUB_FALLBACK = {
   url: PROFILE.githubUrl,
   publicRepos: 19,
   topRepos: [
-    {
-      name: "medi_connect_backend",
-      language: "Java",
-      description: "Spring Boot healthcare appointment REST API with Spring Security and JPA.",
-      html_url: "https://github.com/nilesh7154/medi_connect_backend",
-    },
-    {
-      name: "Event_Ticket_Booking_System",
-      language: "Java",
-      description: "EventPulse ticketing platform with JWT, Flyway, pessimistic locking & 97 tests.",
-      html_url: "https://github.com/nilesh7154/Event_Ticket_Booking_System",
-    },
-    {
-      name: "EMS",
-      language: "Java",
-      description: "PeopleDesk Employee Management System in Spring Boot 3, MySQL & React.",
-      html_url: "https://github.com/nilesh7154/EMS",
-    },
-    {
-      name: "medi_connect_frontend",
-      language: "JavaScript",
-      description: "Responsive React.js + Tailwind CSS patient & doctor appointment UI.",
-      html_url: "https://github.com/nilesh7154/medi_connect_frontend",
-    },
     {
       name: "Java-Full-Stack-interview-preparation-notes",
       language: "Java",

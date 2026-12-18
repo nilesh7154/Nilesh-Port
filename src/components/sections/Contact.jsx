@@ -244,7 +244,7 @@ export default function Contact() {
         <SectionHeading
           eyebrow="Get In Touch"
           title="Contact Me"
-          subtitle="Available for entry-level Software Engineer and Java Full Stack Developer opportunities. Reach out via email, LinkedIn, or the form below."
+          subtitle="Direct email, phone, and inquiry form for engineering roles, interview scheduling, or collaborations."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
@@ -254,21 +254,6 @@ export default function Contact() {
               <ConnectionVisualBanner />
 
               <div className="p-6 space-y-5">
-                <div
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium"
-                  style={{
-                    backgroundColor: "var(--bg-elevated)",
-                    borderColor: "var(--border-subtle)",
-                    color: "var(--accent-highlight)",
-                  }}
-                >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: "var(--accent-highlight)" }}
-                  />
-                  {PROFILE.availability}
-                </div>
-
                 <div className="space-y-3.5 text-sm">
                   <div className="flex items-center justify-between gap-2">
                     <a

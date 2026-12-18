@@ -1,8 +1,19 @@
 import { useEffect, useState } from "react";
 import { GITHUB_FALLBACK } from "../data/portfolioData";
 
-const CACHE_KEY = "nilesh_gh_activity_v1";
+const CACHE_KEY = "nilesh_gh_activity_v2";
 const CACHE_TTL_MS = 15 * 60 * 1000;
+
+const SHOWCASE_REPO_NAMES = new Set([
+  "medi_connect_backend",
+  "medi_connect_frontend",
+  "ems",
+  "event_ticket_booking_system",
+  "e-commerce-footwear",
+  "ttms",
+  "nilesh-port",
+  "js-game",
+]);
 
 function computeLanguageDistribution(repos) {
   const counts = {};
@@ -91,18 +102,11 @@ export function useGitHubStats(username = GITHUB_FALLBACK.username) {
           ? rawRepos.filter((r) => !r.fork)
           : [];
 
-        const featuredNames = new Set(
-          GITHUB_FALLBACK.topRepos.map((r) => r.name.toLowerCase())
-        );
-
-        const sortedRepos = [...ownRepos]
-          .sort((a, b) => {
-            const aPinned = featuredNames.has(a.name.toLowerCase()) ? 1 : 0;
-            const bPinned = featuredNames.has(b.name.toLowerCase()) ? 1 : 0;
-            if (bPinned !== aPinned) return bPinned - aPinned;
-            return new Date(b.pushed_at) - new Date(a.pushed_at);
-          })
-          .slice(0, 5)
+        // Keep repository list focused on repositories not already featured in Projects
+        const supplementaryRepos = ownRepos
+          .filter((r) => !SHOWCASE_REPO_NAMES.has(r.name.toLowerCase()))
+          .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at))
+          .slice(0, 4)
           .map((r) => ({
             name: r.name,
             language: r.language || "Code",
@@ -120,7 +124,10 @@ export function useGitHubStats(username = GITHUB_FALLBACK.username) {
               ? user.public_repos
               : GITHUB_FALLBACK.publicRepos,
           followers: typeof user.followers === "number" ? user.followers : null,
-          repos: sortedRepos.length > 0 ? sortedRepos : GITHUB_FALLBACK.topRepos,
+          repos:
+            supplementaryRepos.length > 0
+              ? supplementaryRepos
+              : GITHUB_FALLBACK.topRepos,
           languages: computeLanguageDistribution(ownRepos),
           profileUrl: user.html_url || GITHUB_FALLBACK.url,
         };

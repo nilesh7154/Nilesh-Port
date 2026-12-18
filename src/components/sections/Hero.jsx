@@ -14,7 +14,6 @@ import {
   LuDownload,
   LuEye,
   LuMapPin,
-  LuTerminal,
 } from "react-icons/lu";
 import { PROFILE } from "../../data/portfolioData";
 import MagneticButton from "../common/MagneticButton";
@@ -317,30 +316,6 @@ export default function Hero({ onNavigate, onOpenResume }) {
           >
             {PROFILE.heroDescription}
           </Motion.p>
-
-          {/* Terminal Role Bar */}
-          <Motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16 }}
-            className="inline-flex flex-wrap items-center gap-2 px-4 py-2 rounded-xl border font-mono-code text-xs"
-            style={{
-              backgroundColor: "var(--bg-secondary)",
-              borderColor: "var(--border-subtle)",
-              color: "var(--text-secondary)",
-            }}
-          >
-            <LuTerminal style={{ color: "var(--accent-primary)" }} />
-            <span style={{ color: "var(--accent-highlight)" }}>stack:</span>
-            <span>
-              Java 21 · Spring Boot 3 · Spring Security · React.js · PostgreSQL / MySQL
-              <span
-                aria-hidden="true"
-                className="inline-block w-1.5 h-3.5 ml-1.5 align-middle rounded-xs animate-cursor-blink"
-                style={{ backgroundColor: "var(--accent-primary)" }}
-              />
-            </span>
-          </Motion.div>
 
           {/* Primary Actions */}
           <Motion.div

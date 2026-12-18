@@ -456,6 +456,21 @@ export default function Credentials() {
                 </div>
               )}
             </div>
+
+            <a
+              href={`${github.profileUrl}?tab=repositories`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border text-xs font-semibold uppercase tracking-wider transition hover:opacity-85"
+              style={{
+                backgroundColor: "var(--bg-elevated)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--accent-primary)",
+              }}
+            >
+              <span>Explore All {github.publicRepos} Repositories</span>
+              <LuExternalLink />
+            </a>
           </SpotlightCard>
         </div>
       </div>
