@@ -1,128 +1,144 @@
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
+import { FaHandsHelping, FaCheckCircle } from "react-icons/fa";
+import { EDUCATION_TIMELINE, EXTRACURRICULAR } from "../data/portfolioData";
+
+const TYPE_BADGE_STYLES = {
+  Education: "bg-cyan-900/50 text-cyan-300 border-cyan-500/40",
+  Training: "bg-violet-900/50 text-violet-300 border-violet-500/40",
+  Internship: "bg-emerald-900/50 text-emerald-300 border-emerald-500/40",
+};
 
 export default function Education() {
-  // Timeline Data
-  const educationData = [
-    {
-      year: "2022 – 2026",
-      degree: "🎓 Bachelor of Engineering",
-      Stream: "Computer Science Engg",
-      institute: "Shri Jaykumar Rawal Institute Of Technology, Dondaicha",
-      board: "KBC North Maharashtra University, Jalgaon",
-      score: "CGPA: 8.01 / 10.00",
-      side: "left", // Position on timeline
-    },
-    {
-      year: "2025 (Summer)",
-      degree: "💼 React Developer Intern Training",
-      institute: "Nettech India, Thane",
-      board: "Remote",
-      location: "Work From Home",
-      score: "React, Tailwind, GitHub",
-      side: "right",
-    },
-    {
-      year: "2020 – 2022",
-      degree: "📚 Higher Secondary Education",
-      Stream: "Science",
-      institute: "A.G.R.G. Jr. College, Shendurni",
-      board: "Maharashtra State Board",
-      score: "77.17%",
-      side: "left",
-    },
-    {
-      year: "2019 – 2020",
-      degree: "🏫 Secondary School Certificate",
-      institute: "K.S. Pawar School Varsade, Pachora",
-      board: "Maharashtra State Board",
-      score: "85.40%",
-      side: "right",
-    },
-  ];
-
   return (
     <section
       id="education"
-      className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-black text-gray-300 px-4 sm:px-6 py-20"
+      className="min-h-screen bg-gradient-to-b from-gray-950 via-gray-900 to-black text-gray-300 px-4 sm:px-6 py-24"
     >
-      {/* Section Title */}
       <h2 className="text-4xl font-bold text-center mb-14 underline underline-offset-8 decoration-cyan-500 text-white">
-        🎓 Education
+        Education &amp; Experience
       </h2>
 
       <div className="relative max-w-5xl mx-auto">
         {/* Vertical center timeline line */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 top-[-60px] bottom-[-60px] w-1 bg-cyan-600 rounded-full z-0" />
+        <div className="hidden sm:block absolute left-1/2 transform -translate-x-1/2 top-[-24px] bottom-[-24px] w-1 bg-cyan-600/80 rounded-full z-0" />
 
-        {/* Timeline Items */}
-        <div className="relative z-10 space-y-14 sm:space-y-10">
-          {educationData.map((edu, index) => {
-            const isLeft = edu.side === "left"; // Align item left/right
+        <div className="relative z-10 space-y-10">
+          {EDUCATION_TIMELINE.map((edu, index) => {
+            const isLeft = edu.side === "left";
+            const badgeStyle =
+              TYPE_BADGE_STYLES[edu.type] || TYPE_BADGE_STYLES.Education;
 
             return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 40 }}
+              <Motion.div
+                key={`${edu.year}-${edu.degree}`}
+                initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: "easeOut" }}
+                transition={{ duration: 0.55, ease: "easeOut", delay: index * 0.05 }}
                 viewport={{ once: true }}
                 className="relative flex flex-col sm:flex-row items-center group"
               >
-                {/* Dot marker with animation */}
-                <div className="absolute left-1/2 transform -translate-x-1/2 w-5 h-5 bg-cyan-400 border-[6px] border-gray-900 rounded-full z-20 animate-pulse-fast" />
+                {/* Center timeline marker */}
+                <div className="hidden sm:block absolute left-1/2 transform -translate-x-1/2 w-5 h-5 bg-cyan-400 border-[5px] border-gray-900 rounded-full z-20 animate-pulse-fast" />
 
-                {/* Line extending from center to card */}
+                {/* Connector line */}
                 <div
-                  className={`absolute top-[1.25rem] sm:top-1/2 h-0.5 w-[calc(50%-20px)] bg-cyan-500 ${
+                  className={`hidden sm:block absolute top-1/2 h-0.5 w-[calc(50%-20px)] bg-cyan-500/70 ${
                     isLeft ? "right-1/2" : "left-1/2"
                   }`}
                 />
 
-                {/* Education Card */}
-                <motion.div
-                  whileHover={{ scale: 1.05 }} // Desktop hover effect
-                  whileTap={{ scale: 1.05, boxShadow: "0 0 60px rgba(6,182,212,0.6)" }} // Mobile tap glow
-                  transition={{ type: "spring", stiffness: 200 }}
-                  className={`w-full sm:w-[47%] mt-8 sm:mt-0 px-6 py-5 bg-gray-800/60 border border-cyan-600 backdrop-blur-md rounded-lg 
-                    shadow-[0_0_40px_rgba(6,182,212,0.4)] hover:shadow-[0_0_60px_rgba(6,182,212,0.6)]
-                    transition duration-300 ease-in-out transform active:shadow-[0_0_60px_rgba(6,182,212,0.7)]
+                {/* Timeline Card */}
+                <Motion.div
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 1.02 }}
+                  transition={{ type: "spring", stiffness: 220 }}
+                  className={`w-full sm:w-[47%] px-6 py-5 bg-gray-800/60 border border-cyan-600/80 backdrop-blur-md rounded-xl 
+                    shadow-[0_0_28px_rgba(6,182,212,0.22)] hover:shadow-[0_0_42px_rgba(6,182,212,0.45)]
+                    transition duration-300 ease-in-out
                     ${isLeft ? "sm:mr-auto text-left" : "sm:ml-auto text-left"}
                   `}
                 >
-                  {/* Year badge */}
-                  <span className="text-xs bg-gray-700 text-gray-300 px-3 py-1 rounded-full inline-block mb-2">
-                    {edu.year}
-                  </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <span className="text-xs bg-gray-700/90 text-gray-200 px-3 py-1 rounded-full font-medium">
+                      {edu.year}
+                    </span>
+                    <span
+                      className={`text-xs px-2.5 py-0.5 rounded-full border font-semibold ${badgeStyle}`}
+                    >
+                      {edu.type}
+                    </span>
+                  </div>
 
-                  {/* Degree or Internship title */}
-                  <h3 className="text-xl font-semibold text-white">{edu.degree}</h3>
+                  <h3 className="text-lg sm:text-xl font-semibold text-white">
+                    {edu.degree}
+                  </h3>
 
-                  {/* Optional Stream */}
-                  {edu.Stream && (
-                    <p className="text-md text-gray-300 font-medium">{edu.Stream}</p>
+                  {edu.stream && (
+                    <p className="text-sm text-gray-300 font-medium mt-1">
+                      {edu.stream}
+                    </p>
                   )}
 
-                  {/* Institute Name */}
-                  <p className="text-cyan-400">{edu.institute}</p>
+                  <p className="text-cyan-400 text-sm sm:text-base mt-1">
+                    {edu.institute}
+                  </p>
 
-                  {/* Board / Organization */}
-                  <p className="text-lg italic text-sky-400">{edu.board}</p>
+                  <p className="text-sm italic text-sky-400 mt-0.5">
+                    {edu.board}
+                  </p>
 
-                  {/* Score or Tech Skills */}
-                  <p className="text-sm text-gray-400">{edu.score}</p>
-                </motion.div>
-              </motion.div>
+                  <p className="text-xs sm:text-sm text-gray-300 font-semibold mt-2 inline-block bg-gray-900/70 px-3 py-1 rounded-md border border-gray-700">
+                    {edu.score}
+                  </p>
+                </Motion.div>
+              </Motion.div>
             );
           })}
         </div>
       </div>
 
-      {/* Custom Pulse Animation for timeline dots */}
+      {/* Extracurricular Activities */}
+      <div className="max-w-5xl mx-auto mt-20">
+        <h3 className="text-2xl font-bold text-center text-white mb-8">
+          Extracurricular &amp; Community Service
+        </h3>
+
+        <div className="grid gap-6">
+          {EXTRACURRICULAR.map((item) => (
+            <Motion.div
+              key={item.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              viewport={{ once: true }}
+              className="rounded-xl p-6 sm:p-7 bg-gray-800/50 border border-cyan-600/70 backdrop-blur-md shadow-[0_4px_24px_rgba(6,182,212,0.18)]"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <span className="p-2.5 rounded-lg bg-cyan-500/15 text-cyan-400 text-xl">
+                  <FaHandsHelping />
+                </span>
+                <h4 className="text-xl font-semibold text-white">
+                  {item.title}
+                </h4>
+              </div>
+              <ul className="space-y-2.5 text-gray-300 text-sm sm:text-base">
+                {item.highlights.map((point, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <FaCheckCircle className="text-cyan-400 mt-1 shrink-0" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </Motion.div>
+          ))}
+        </div>
+      </div>
+
       <style>{`
         @keyframes pulse-fast {
           0% { transform: scale(1); opacity: 1; }
-          70% { transform: scale(1.6); opacity: 0; }
-          100% { transform: scale(1.6); opacity: 0; }
+          70% { transform: scale(1.5); opacity: 0; }
+          100% { transform: scale(1.5); opacity: 0; }
         }
         .animate-pulse-fast {
           animation: pulse-fast 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;

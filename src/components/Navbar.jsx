@@ -7,225 +7,189 @@ import {
   FaLaptopCode,
   FaProjectDiagram,
   FaEnvelope,
-  FaGithub,
-  FaLinkedin,
-  FaInstagram,
-  FaFacebook,
-  FaWhatsapp,
   FaGraduationCap,
+  FaAward,
+  FaFileDownload,
 } from "react-icons/fa";
 import { Link } from "react-scroll";
-import { motion } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
+import { PROFILE, SOCIAL_LINKS } from "../data/portfolioData";
 
-// Social media links with glow + bounce color effects
-const socialLinks = [
-  {
-    href: "https://github.com/nilesh7154",
-    icon: FaGithub,
-    label: "GitHub",
-    shadow: "shadow-[0_0_15px_#38bdf8]",
-    color: "text-[#38bdf8]",
-  },
-  {
-    href: "https://www.linkedin.com/in/rathod-nilesh7154",
-    icon: FaLinkedin,
-    label: "LinkedIn",
-    shadow: "shadow-[0_0_15px_#0A66C2]",
-    color: "text-[#0A66C2]",
-  },
-  {
-    href: "https://www.instagram.com/niluu_.3",
-    icon: FaInstagram,
-    label: "Instagram",
-    shadow: "shadow-[0_0_15px_#E1306C]",
-    color: "text-[#E1306C]",
-  },
-  {
-    href: "https://www.facebook.com/nilesh.rathod.997408",
-    icon: FaFacebook,
-    label: "Facebook",
-    shadow: "shadow-[0_0_15px_#1877F2]",
-    color: "text-[#1877F2]",
-  },
-  {
-    href: "https://wa.me/918530019387",
-    icon: FaWhatsapp,
-    label: "WhatsApp",
-    shadow: "shadow-[0_0_15px_#25D366]",
-    color: "text-[#25D366]",
-  },
-];
-
-// Navigation items
 const navItems = [
-  { name: "Home", icon: <FaHome /> },
-  { name: "About", icon: <FaUser /> },
-  { name: "Education", icon: <FaGraduationCap /> },
-  { name: "Skills", icon: <FaLaptopCode /> },
-  { name: "Project", icon: <FaProjectDiagram /> },
-  { name: "Contact", icon: <FaEnvelope /> },
+  { name: "Home", to: "home", icon: FaHome },
+  { name: "About", to: "about", icon: FaUser },
+  { name: "Education", to: "education", icon: FaGraduationCap },
+  { name: "Skills", to: "skills", icon: FaLaptopCode },
+  { name: "Projects", to: "project", icon: FaProjectDiagram },
+  { name: "Certifications", to: "certifications", icon: FaAward },
+  { name: "Contact", to: "contact", icon: FaEnvelope },
 ];
 
 export default function Navbar() {
   const [navOpen, setNavOpen] = useState(false);
 
+  const renderSocialIcons = (compact = false) => (
+    <div className={`flex justify-center flex-wrap ${compact ? "gap-2" : "gap-2.5"} text-lg`}>
+      {SOCIAL_LINKS.map((social, idx) => {
+        const Icon = social.icon;
+        return (
+          <Motion.a
+            key={social.label}
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={social.label}
+            title={`${social.label} (${social.handle})`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.05 }}
+            whileHover={{ scale: 1.18, y: -3 }}
+            whileTap={{ scale: 0.92 }}
+            className={`p-2 rounded-full bg-gray-900/70 border border-gray-700/80 transition duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-400 ${social.shadow} ${social.color}`}
+          >
+            <Icon />
+          </Motion.a>
+        );
+      })}
+    </div>
+  );
+
+  const renderNavLinks = (isMobile = false) => (
+    <nav
+      className={`flex flex-col ${
+        isMobile ? "space-y-5 px-6 py-6" : "items-center mt-6 space-y-3.5"
+      } text-xs sm:text-sm font-semibold uppercase tracking-wider text-gray-300 select-none`}
+    >
+      {navItems.map((item) => {
+        const Icon = item.icon;
+        return (
+          <Link
+            key={item.name}
+            to={item.to}
+            smooth
+            duration={500}
+            offset={0}
+            spy
+            activeClass="text-cyan-300 font-bold scale-105"
+            onClick={() => isMobile && setNavOpen(false)}
+            className="flex items-center gap-3 cursor-pointer hover:text-cyan-300 transition-all duration-200 px-3 py-1 rounded-md hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          >
+            <span className="text-base text-cyan-400">
+              <Icon />
+            </span>
+            <span>{item.name}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
   return (
     <>
-      {/* ===== Desktop Sidebar ===== */}
-      <aside className="hidden md:fixed md:top-0 md:left-0 md:h-full md:w-64 bg-gradient-to-b from-gray-900 via-gray-800 to-black md:shadow-xl md:flex md:flex-col md:justify-between md:py-10 md:z-50 md:rounded-r-lg text-gray-200">
-        {/* Profile section */}
-        <div className="text-center px-6">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:fixed md:top-0 md:left-0 md:h-full md:w-64 bg-gradient-to-b from-gray-950 via-gray-900 to-black border-r border-cyan-900/40 md:shadow-2xl md:flex md:flex-col md:justify-between md:py-7 md:z-50 text-gray-200 overflow-y-auto">
+        <Motion.div
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-center px-5"
+        >
           <img
             src="/Image/nileshp.jpg"
-            alt="Nilesh Profile"
-            className="w-48 h-64 rounded-[100px] mx-auto border-4 border-gray-700 object-cover glow-animation"
+            alt={PROFILE.name}
+            className="w-36 h-48 rounded-[80px] mx-auto border-4 border-cyan-500/40 object-cover glow-animation"
           />
-          <h1 className="text-2xl font-bold mt-6 text-white select-text">
-            Nilesh Rathod
+          <h1 className="text-xl font-bold mt-4 text-white select-text">
+            {PROFILE.shortName}
           </h1>
-          <p className="text-xs mt-1 uppercase tracking-wide text-gray-400 select-text">
-            Portfolio
+          <p className="text-[11px] mt-1 uppercase tracking-widest text-cyan-400 select-text">
+            Java Full Stack Developer
           </p>
-        </div>
+        </Motion.div>
 
-        {/* Social icons */}
-        <div className="pt-6">
-         
-          <div className="flex justify-center space-x-2 text-xl">
-            {socialLinks.map(({ href, icon: Icon, label, shadow, color }) => (
-              <motion.a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                whileHover={{ scale: 1.2 }}
-                whileTap={{ scale: 0.9 }}
-                className={`p-2 rounded-full transition duration-300 transform animate-bounce-custom focus:outline-none focus:ring-2 focus:ring-cyan-400 ${shadow} ${color}`}
-              >
-                <Icon />
-              </motion.a>
-            ))}
-          </div>
-        </div>
+        <div className="pt-4 px-3">{renderSocialIcons()}</div>
 
-        {/* Navigation */}
-        <nav className="flex flex-col items-center mt-12 space-y-5 text-sm font-semibold uppercase text-gray-300 select-none">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              to={item.name.toLowerCase()}
-              smooth
-              duration={500}
-              offset={0}
-              spy
-              activeClass="text-yellow-300 font-bold"
-              className="flex items-center gap-3 cursor-pointer hover:text-yellow-300 transition-all focus:outline-none focus:ring-2 focus:ring-yellow-300 rounded"
-            >
-              <span className="text-lg">{item.icon}</span> {item.name}
-            </Link>
-          ))}
-        </nav>
+        {renderNavLinks(false)}
+
+        <div className="px-5 pt-4">
+          <Motion.a
+            href={PROFILE.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.96 }}
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white text-xs font-semibold uppercase tracking-wider shadow-[0_0_20px_rgba(6,182,212,0.35)] transition"
+          >
+            <FaFileDownload />
+            Resume PDF
+          </Motion.a>
+        </div>
       </aside>
 
-      {/* ===== Mobile Toggle Button ===== */}
-      <button
+      {/* Mobile Toggle Button */}
+      <Motion.button
+        whileTap={{ scale: 0.9 }}
         onClick={() => setNavOpen(!navOpen)}
-        className="fixed top-5 right-5 z-50 text-3xl text-white bg-[#0563bb] p-3 rounded-full shadow-lg transition-transform hover:rotate-90 focus:rotate-90 focus:outline-none focus:ring-4 focus:ring-[#0d3e70] md:hidden"
+        className="fixed top-5 right-5 z-50 text-2xl text-white bg-gradient-to-r from-cyan-600 to-sky-600 p-3 rounded-full shadow-lg shadow-cyan-500/30 focus:outline-none focus:ring-4 focus:ring-cyan-400/50 md:hidden"
         aria-label={navOpen ? "Close menu" : "Open menu"}
       >
         {navOpen ? <FaTimes /> : <FaBars />}
-      </button>
+      </Motion.button>
 
-      {/* ===== Mobile Sidebar ===== */}
-      <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-black/90 backdrop-blur-md text-gray-200 z-50 transform transition-transform duration-300 ease-in-out ${
-          navOpen ? "translate-x-0" : "-translate-x-full"
-        } md:hidden shadow-xl`}
-      >
-        {/* Mobile Profile */}
-        <div className="text-center mt-16 px-6">
-          <img
-            src="/Image/nileshp.jpg"
-            alt="Nilesh Profiles"
-            className="w-40 h-56 rounded-[80px] mx-auto border-4 border-gray-700 object-cover glow-animation"
-          />
-          <p className="text-lg font-semibold mt-4 select-text">Nilesh Rathod</p>
-        </div>
-
-        {/* Mobile Social icons */}
-        <div className="pt-6">
-          <p className="mb-3 text-center text-gray-300 font-semibold">
-            Connect with me
-          </p>
-          <div className="flex justify-center space-x-2 text-xl">
-            {socialLinks.map(({ href, icon: Icon, label, shadow, color }) => (
-              <motion.a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                whileHover={{ scale: 1.2 }}
-                whileTap={{ scale: 0.9 }}
-                className={`p-2 rounded-full transition duration-300 transform animate-bounce-custom focus:outline-none focus:ring-2 focus:ring-cyan-400 ${shadow} ${color}`}
-              >
-                <Icon />
-              </motion.a>
-            ))}
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <nav className="flex flex-col space-y-8 px-5 py-10 text-sm font-semibold uppercase text-gray-300 select-none">
-          {navItems.map((item) => (
-            <Link
-              key={item.name}
-              to={item.name.toLowerCase()}
-              smooth
-              duration={500}
-              offset={0}
-              spy
-              activeClass="text-yellow-300 font-bold"
-              className="flex items-center gap-3 cursor-pointer hover:text-yellow-300 transition focus:outline-none focus:ring-2 focus:ring-yellow-300 rounded"
+      {/* Mobile Backdrop + Sidebar */}
+      <AnimatePresence>
+        {navOpen && (
+          <>
+            <Motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               onClick={() => setNavOpen(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            />
+            <Motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 260, damping: 28 }}
+              className="fixed top-0 left-0 h-full w-64 bg-gray-950/95 backdrop-blur-md border-r border-cyan-800/50 text-gray-200 z-50 md:hidden shadow-2xl overflow-y-auto py-8 flex flex-col justify-between"
             >
-              <span className="text-lg">{item.icon}</span> {item.name}
-            </Link>
-          ))}
-        </nav>
-      </aside>
+              <div>
+                <div className="text-center px-6">
+                  <img
+                    src="/Image/nileshp.jpg"
+                    alt={PROFILE.name}
+                    className="w-32 h-44 rounded-[72px] mx-auto border-4 border-cyan-500/40 object-cover glow-animation"
+                  />
+                  <p className="text-lg font-semibold mt-3 text-white select-text">
+                    {PROFILE.shortName}
+                  </p>
+                  <p className="text-[11px] uppercase tracking-widest text-cyan-400">
+                    Java Full Stack Developer
+                  </p>
+                </div>
 
-      {/* ===== Custom CSS Animation Styles ===== */}
-      <style>{`
-        /* Glowing image effect */
-        @keyframes glowPulse {
-          0%, 100% {
-            box-shadow: 0 0 10px rgba(0, 255, 255, 0.4), 0 0 20px rgba(0, 255, 255, 0.3);
-          }
-          50% {
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.6);
-          }
-        }
+                <div className="pt-5 px-4">{renderSocialIcons(true)}</div>
 
-        .glow-animation {
-          animation: glowPulse 3s ease-in-out infinite;
-        }
+                {renderNavLinks(true)}
+              </div>
 
-        /* Custom bounce for social icons */
-        @keyframes bounceCustom {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-8px);
-          }
-        }
-
-        .animate-bounce-custom {
-          animation: bounceCustom 2s ease-in-out infinite;
-        }
-      `}</style>
+              <div className="px-6 pt-2">
+                <a
+                  href={PROFILE.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setNavOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-cyan-600 to-sky-600 text-white text-xs font-semibold uppercase tracking-wider shadow-lg"
+                >
+                  <FaFileDownload />
+                  Resume PDF
+                </a>
+              </div>
+            </Motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

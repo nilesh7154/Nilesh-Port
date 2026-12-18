@@ -1,4 +1,3 @@
-import React from "react";
 import {
   FaUserGraduate,
   FaCode,
@@ -6,154 +5,214 @@ import {
   FaLightbulb,
   FaJava,
   FaBullseye,
+  FaDownload,
+  FaEye,
+  FaUsers,
 } from "react-icons/fa";
 import { ReactTyped } from "react-typed";
+import { motion as Motion } from "framer-motion";
+import { HERO_STATS, PROFILE } from "../data/portfolioData";
+import {
+  AmbientBackdrop,
+  AnimatedCounter,
+  SectionHeading,
+} from "./MotionPrimitives";
+
+const highlights = [
+  {
+    icon: FaUserGraduate,
+    text: "Hi, I'm ",
+    highlight: "Nilesh Vasant Rathod",
+    rest: ", a 2026 Computer Science & Engineering graduate (8.01 CGPA) based in Mumbai, Maharashtra, India.",
+  },
+  {
+    icon: FaJava,
+    text: "Strong foundation in ",
+    highlight:
+      "Core Java, Java 8, OOP, Collections, Spring Boot, Spring MVC, Spring Security, Hibernate, Spring Data JPA, JDBC, JSP & Servlets",
+    rest: " for building secure, database-driven backend systems.",
+  },
+  {
+    icon: FaCode,
+    text: "Experienced on the frontend with ",
+    highlight:
+      "React.js, JavaScript (ES6+), Redux, Axios, HTML5, CSS3, Tailwind CSS & Bootstrap",
+    rest: ", connecting clean responsive UIs to RESTful APIs.",
+  },
+  {
+    icon: FaRocket,
+    text: "Completed ",
+    highlight:
+      "Full Stack Java Development Training at Net-Tech India, Thane & a Java Programming Virtual Internship at Sumerix Global",
+    rest: ", applying Git, GitHub, Postman, Maven, JUnit, and Mockito.",
+  },
+  {
+    icon: FaUsers,
+    text: "Active ",
+    highlight: "National Service Scheme (NSS) Volunteer",
+    rest: " — participated in a 7-day special camp leading community development, cleanliness drives, and social awareness initiatives.",
+  },
+  {
+    icon: FaLightbulb,
+    text: "Continuously upskilling through ",
+    highlight:
+      "5★ HackerRank Java practice, SQL certification & Scaler System Design masterclasses",
+    rest: ".",
+  },
+  {
+    icon: FaBullseye,
+    text: "Currently seeking ",
+    highlight:
+      "entry-level Java Developer / Java Full Stack Developer opportunities",
+    rest: " to contribute clean code, collaborate with engineering teams, and deliver impactful products.",
+  },
+];
 
 export default function About() {
   return (
     <section
       id="about"
-      className="relative py-24 bg-gradient-to-b from-gray-950 via-gray-900 to-black text-gray-200 scroll-mt-20"
+      className="relative py-24 bg-gradient-to-b from-gray-950 via-gray-900 to-black text-gray-200 scroll-mt-20 overflow-hidden"
     >
+      <AmbientBackdrop />
+
       <div className="relative max-w-6xl mx-auto px-6">
-        {/* Section Heading */}
-        <h2 className="text-4xl font-bold text-center mb-8 tracking-wide underline decoration-cyan-400 underline-offset-8">
-          About Me
-        </h2>
+        <SectionHeading
+          eyebrow="Profile & Summary"
+          title="About Me"
+          subtitle="Computer Science Engineering graduate (2026) passionate about Java Full Stack Development, clean backend architecture, and intuitive React user interfaces."
+        />
 
-        {/* Subtitle */}
-       <p className="text-center text-cyan-300 mb-12 max-w-2xl mx-auto">
-  Computer Science Engineering graduate passionate about Java Full Stack
-  Development and actively seeking entry-level software engineering
-  opportunities to build impactful, scalable applications.
-</p>
-        {/* Main Layout: Text + Image */}
-        <div className="grid md:grid-cols-2 gap-10 items-center">
-          
-          {/* LEFT: Description Cards */}
-          <div className="space-y-6 bg-gray-800/50 backdrop-blur-md border border-cyan-600 rounded-xl p-8 shadow-[0_4px_30px_rgba(0,255,255,0.3)] hover:shadow-[0_0_40px_12px_rgba(0,255,255,0.7)] transition-shadow duration-500 animate-fadeInUp order-2 md:order-1">
-            {/* Icon + Line Description Cards */}
-            {[
-  {
-    icon: <FaUserGraduate className="text-cyan-400 text-xl mt-1" />,
-    text: `Hi, I'm `,
-    highlight: "Nilesh Rathod",
-    rest: ", a Computer Science Engineering graduate passionate about building modern, scalable, and user-friendly web applications.",
-  },
-  {
-    icon: <FaCode className="text-cyan-400 text-xl mt-1" />,
-    text: `Skilled in `,
-    highlight: "Java, Spring Boot, React.js, Tailwind CSS, JavaScript, and PostgreSQL",
-    rest: ". I enjoy developing responsive full-stack applications with clean and maintainable code.",
-  },
-  {
-    icon: <FaRocket className="text-cyan-400 text-xl mt-1" />,
-    text: `Built academic and personal projects using modern technologies while continuously improving my problem-solving and software development skills.`,
-  },
-  {
-    icon: <FaLightbulb className="text-cyan-400 text-xl mt-1" />,
-    text: `I value `,
-    highlight: "continuous learning, teamwork, and innovation",
-    rest: ". I enjoy collaborating with others and turning ideas into practical software solutions.",
-  },
-  {
-    icon: <FaJava className="text-cyan-400 text-xl mt-1" />,
-    text: `Hands-on experience with `,
-    highlight: "Spring Boot, REST APIs, Spring Security, JPA/Hibernate, React.js, and Git",
-    rest: ". Currently strengthening my knowledge of Java Full Stack Development.",
-  },
-  {
-    icon: <FaBullseye className="text-cyan-400 text-xl mt-1" />,
-    text: `Currently seeking `,
-    highlight: "entry-level Software Developer / Java Full Stack Developer opportunities",
-    rest: " where I can contribute, learn from experienced professionals, and grow as a software engineer.",
-  },
-].map((item, i) => (
-              <div key={i} className="flex items-start gap-3">
-                {item.icon}
-                <p>
-                  {item.text}
-                  {item.highlight && (
-                    <span className="text-cyan-400 font-semibold"> {item.highlight}</span>
-                  )}
-                  {item.rest}
-                </p>
+        {/* Animated Key Metrics Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+          {HERO_STATS.map((stat, idx) => (
+            <Motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              whileHover={{ y: -4 }}
+              className="rounded-xl bg-gray-900/70 border border-cyan-500/30 p-5 text-center backdrop-blur-md shadow-[0_0_25px_rgba(6,182,212,0.12)]"
+            >
+              <div className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-sky-400">
+                <AnimatedCounter
+                  value={stat.value}
+                  decimals={stat.decimals}
+                  suffix={stat.suffix}
+                />
               </div>
-            ))}
-          </div>
+              <div className="text-xs uppercase tracking-wider text-gray-400 mt-1.5 font-medium">
+                {stat.label}
+              </div>
+            </Motion.div>
+          ))}
+        </div>
 
-          {/* RIGHT: Profile Image with glowing gradient on hover/tap + Typing Text */}
-          <div className="flex flex-col items-center justify-center text-center animate-fadeInUp order-1 md:order-2">
-            {/* Glowing Box with Gradient Animation */}
-            <div className="group relative w-72 h-[400px] overflow-hidden rounded-xl border border-cyan-600 shadow-[0_4px_30px_rgba(0,255,255,0.3)] transition-all duration-500 transform hover:shadow-[0_0_40px_12px_rgba(0,255,255,0.7)] active:shadow-[0_0_40px_12px_rgba(0,255,255,0.9)] hover:scale-105 active:scale-105 hover:rotate-1">
-              
-              {/* Optional gradient glow background */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-cyan-400 to-pink-500 opacity-20 group-hover:opacity-40 transition-opacity duration-500 rounded-xl pointer-events-none" />
+        {/* Main Layout */}
+        <div className="grid md:grid-cols-2 gap-10 items-center">
+          {/* LEFT: Description Cards */}
+          <Motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7 }}
+            className="space-y-5 bg-gray-800/50 backdrop-blur-md border border-cyan-600/70 rounded-2xl p-7 sm:p-8 shadow-[0_4px_30px_rgba(0,255,255,0.2)] hover:shadow-[0_0_40px_rgba(6,182,212,0.45)] transition-shadow duration-500 order-2 md:order-1"
+          >
+            {highlights.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <Motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
+                  className="flex items-start gap-3.5 text-sm sm:text-base leading-relaxed"
+                >
+                  <span className="p-2 rounded-lg bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 shrink-0 mt-0.5">
+                    <Icon />
+                  </span>
+                  <p className="text-gray-300">
+                    {item.text}
+                    {item.highlight && (
+                      <span className="text-cyan-300 font-semibold">
+                        {item.highlight}
+                      </span>
+                    )}
+                    {item.rest}
+                  </p>
+                </Motion.div>
+              );
+            })}
+          </Motion.div>
 
-              {/* Actual image (not blurred) */}
+          {/* RIGHT: Profile Image + Typing + Resume Buttons */}
+          <Motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7 }}
+            className="flex flex-col items-center justify-center text-center order-1 md:order-2"
+          >
+            <Motion.div
+              whileHover={{ scale: 1.04, rotate: 1 }}
+              transition={{ type: "spring", stiffness: 220 }}
+              className="group relative w-72 h-[390px] overflow-hidden rounded-2xl border border-cyan-500/70 shadow-[0_4px_30px_rgba(0,255,255,0.28)] hover:shadow-[0_0_45px_rgba(6,182,212,0.65)] transition-shadow duration-500"
+            >
+              <div className="absolute inset-0 bg-gradient-to-tr from-cyan-400/20 to-indigo-500/20 opacity-20 group-hover:opacity-45 transition-opacity duration-500 rounded-2xl pointer-events-none" />
               <img
                 src="/Image/nileshpp.jpg"
-                alt="Nilesh V Rathod"
-                className="w-full h-full object-cover rounded-xl"
+                alt={PROFILE.name}
+                className="w-full h-full object-cover rounded-2xl"
               />
-            </div>
+            </Motion.div>
 
-            {/* Typing Role Titles */}
-            <h2 className="text-xl md:text-2xl font-medium drop-shadow-[1px_1px_5px_rgba(0,0,0,0.7)] mt-6">
+            <h3 className="text-xl md:text-2xl font-semibold mt-6">
               <span className="inline-block relative min-w-[280px]">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-violet-500 to-cyan-400 drop-shadow-[1px_1px_4px_rgba(0,0,0,0.6)] animate-gradient">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 animate-gradient">
                   <ReactTyped
-                    strings={[
-                      "Full Stack Web Developer",
-                      "React.js Developer",
-                      "Frontend Enthusiast",
-                      "Full stack Java Developer",
-                    ]}
+                    strings={PROFILE.typedRoles}
                     typeSpeed={60}
                     backSpeed={40}
                     loop
                   />
                 </span>
               </span>
-            </h2>
+            </h3>
 
-            {/* Tagline */}
-            <p className="mt-2 text-gray-400 italic text-sm max-w-xs">
-              Focused on clean UI, fast performance, and smart code.
+            <p className="mt-2 text-gray-400 italic text-sm max-w-sm">
+              {PROFILE.tagline}
             </p>
 
-            {/* Resume Download Button */}
-            <a
-              href="/Image/Nilesh_Resume_final.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-block bg-cyan-800 hover:bg-cyan-900 text-white font-medium px-6 py-3 rounded-md shadow-lg transition-transform active:scale-95 focus:outline-none focus:ring-4 focus:ring-cyan-400"
-            >
-              📄 View Resume
-            </a>
-          </div>
+            {/* View & Download Resume Actions */}
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Motion.a
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                href={PROFILE.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-semibold px-6 py-3 rounded-lg shadow-lg shadow-cyan-500/25 transition focus:outline-none focus:ring-4 focus:ring-cyan-400/40"
+              >
+                <FaEye />
+                View Resume
+              </Motion.a>
+
+              <Motion.a
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                href={PROFILE.resumeUrl}
+                download="Nilesh_Vasant_Rathod_Resume.pdf"
+                className="inline-flex items-center gap-2 bg-gray-800 hover:bg-gray-700 border border-cyan-500/40 text-cyan-200 font-semibold px-5 py-3 rounded-lg shadow-lg transition focus:outline-none focus:ring-4 focus:ring-cyan-400/40"
+              >
+                <FaDownload />
+                Download PDF
+              </Motion.a>
+            </div>
+          </Motion.div>
         </div>
       </div>
-
-      {/* Custom Animations */}
-      <style>{`
-        @keyframes fadeInUp {
-          0% { opacity: 0; transform: translateY(30px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeInUp {
-          animation: fadeInUp 1s ease-out both;
-        }
-
-        @keyframes gradient-x {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient-x 6s ease infinite;
-        }
-      `}</style>
     </section>
   );
 }
