@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import emailjs from "emailjs-com";
+import { motion as Motion } from "framer-motion";
 import {
   LuCopy,
   LuExternalLink,
@@ -134,9 +135,11 @@ export default function Contact() {
               <img
                 src={PROFILE.contactBannerWebp}
                 alt={`${PROFILE.name} — Connect`}
+                width={880}
+                height={480}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-52 object-cover"
+                className="w-full aspect-[11/6] object-cover object-top"
               />
 
               <div className="p-6 space-y-5">
@@ -227,14 +230,17 @@ export default function Contact() {
                 {ALL_SOCIALS.map((social) => {
                   const Icon = social.icon;
                   return (
-                    <a
+                    <Motion.a
                       key={social.label}
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.label}
                       title={`${social.label} (${social.handle})`}
-                      className="p-2.5 rounded-xl border transition hover:-translate-y-0.5"
+                      whileHover={{ y: -3, scale: 1.08 }}
+                      whileTap={{ scale: 0.94 }}
+                      transition={{ type: "spring", stiffness: 320, damping: 20 }}
+                      className="p-2.5 rounded-xl border transition-colors"
                       style={{
                         backgroundColor: "var(--bg-secondary)",
                         borderColor: "var(--border-subtle)",
@@ -242,7 +248,7 @@ export default function Contact() {
                       }}
                     >
                       <Icon className="text-base" />
-                    </a>
+                    </Motion.a>
                   );
                 })}
               </div>
@@ -401,13 +407,13 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-slate-950 cursor-pointer transition hover:opacity-95 disabled:opacity-60"
+                  className="btn-shine group flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-semibold text-slate-950 cursor-pointer transition hover:opacity-95 disabled:opacity-60"
                   style={{
                     background:
                       "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",
                   }}
                 >
-                  <LuSend />
+                  <LuSend className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   <span>{sending ? "Sending Message..." : "Send Message"}</span>
                 </button>
 

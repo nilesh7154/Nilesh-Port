@@ -492,12 +492,24 @@ export default function Projects() {
                             </span>
                           )}
                           <span
-                            className="font-mono-code text-[11px] px-2.5 py-1 rounded-full"
+                            className="font-mono-code inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full"
                             style={{
                               backgroundColor: "var(--bg-secondary)",
                               color: "var(--accent-highlight)",
                             }}
                           >
+                            {project.status === "Live Deployed" && (
+                              <span className="relative flex w-1.5 h-1.5">
+                                <span
+                                  className="absolute inset-0 rounded-full animate-soft-ping"
+                                  style={{ backgroundColor: "var(--accent-highlight)" }}
+                                />
+                                <span
+                                  className="relative w-1.5 h-1.5 rounded-full"
+                                  style={{ backgroundColor: "var(--accent-highlight)" }}
+                                />
+                              </span>
+                            )}
                             {project.status}
                           </span>
                         </div>
@@ -598,7 +610,7 @@ export default function Projects() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 transition hover:opacity-90"
+                        className="btn-shine ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 transition hover:opacity-90"
                         style={{
                           background:
                             "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",

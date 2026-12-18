@@ -33,6 +33,22 @@ export const PROFILE = {
   linkedinUrl: "https://www.linkedin.com/in/rathod-nilesh7154/",
   hackerrankUrl: "https://www.hackerrank.com/profile/rathodnilesh7154",
   portraitWebp: "/optimized/profile-hero.webp",
+  portraitGallery: [
+    {
+      src: "/optimized/profile-hero.webp",
+      alt: "Nilesh Vasant Rathod — Java Full Stack Engineer at desk",
+      label: "Workspace",
+      width: 760,
+      height: 832,
+    },
+    {
+      src: "/optimized/profile-standing.webp",
+      alt: "Nilesh Vasant Rathod — Software Engineer Portrait",
+      label: "Studio",
+      width: 640,
+      height: 962,
+    },
+  ],
   avatarWebp: "/optimized/profile-avatar.webp",
   contactBannerWebp: "/optimized/contact-banner.webp",
 };

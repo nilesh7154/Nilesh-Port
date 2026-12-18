@@ -28,8 +28,9 @@ export default function Education() {
               transition={{ duration: 0.4, delay: idx * 0.05 }}
             >
               <SpotlightCard
+                hoverLift
                 as="article"
-                className={edu.priority ? "p-7 sm:p-8" : "p-5 sm:p-6"}
+                className={`group ${edu.priority ? "p-7 sm:p-8" : "p-5 sm:p-6"}`}
                 style={{
                   borderColor: edu.priority
                     ? "var(--accent-primary)"
@@ -39,7 +40,7 @@ export default function Education() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <span
-                      className="p-3 rounded-xl border shrink-0 mt-0.5"
+                      className="p-3 rounded-xl border shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110"
                       style={{
                         backgroundColor: "var(--bg-elevated)",
                         borderColor: "var(--border-subtle)",

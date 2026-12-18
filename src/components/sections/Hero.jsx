@@ -162,6 +162,12 @@ export default function Hero({ onNavigate, onOpenResume }) {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef(null);
   const [roleIndex, setRoleIndex] = useState(0);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  const photos = PROFILE.portraitGallery || [
+    { src: PROFILE.portraitWebp, alt: PROFILE.name, label: "Portrait", width: 760, height: 832 },
+  ];
+  const currentPhoto = photos[photoIndex] || photos[0];
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -177,6 +183,14 @@ export default function Hero({ onNavigate, onOpenResume }) {
     }, 3200);
     return () => clearInterval(interval);
   }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (prefersReducedMotion || photos.length < 2) return undefined;
+    const photoTimer = setInterval(() => {
+      setPhotoIndex((prev) => (prev + 1) % photos.length);
+    }, 5500);
+    return () => clearInterval(photoTimer);
+  }, [prefersReducedMotion, photos.length]);
 
   return (
     <section
@@ -318,7 +332,14 @@ export default function Hero({ onNavigate, onOpenResume }) {
           >
             <LuTerminal style={{ color: "var(--accent-primary)" }} />
             <span style={{ color: "var(--accent-highlight)" }}>stack:</span>
-            <span>Java 21 · Spring Boot 3 · Spring Security · React.js · PostgreSQL / MySQL</span>
+            <span>
+              Java 21 · Spring Boot 3 · Spring Security · React.js · PostgreSQL / MySQL
+              <span
+                aria-hidden="true"
+                className="inline-block w-1.5 h-3.5 ml-1.5 align-middle rounded-xs animate-cursor-blink"
+                style={{ backgroundColor: "var(--accent-primary)" }}
+              />
+            </span>
           </Motion.div>
 
           {/* Primary Actions */}
@@ -332,7 +353,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
               <button
                 type="button"
                 onClick={() => onNavigate("projects")}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-950 shadow-lg cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
+                className="btn-shine inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-950 shadow-lg cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
                 style={{
                   background:
                     "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",
@@ -426,21 +447,72 @@ export default function Hero({ onNavigate, onOpenResume }) {
               }}
             />
 
-            <div
-              className="relative rounded-3xl p-2 border shadow-2xl"
-              style={{
-                backgroundColor: "var(--bg-card)",
-                borderColor: "var(--border-subtle)",
-              }}
-            >
-              <img
-                src={PROFILE.portraitWebp}
-                alt={PROFILE.name}
-                width={640}
-                height={962}
-                fetchPriority="high"
-                className="w-full h-[350px] sm:h-[400px] object-cover rounded-2xl"
+            {/* Animated rotating hairline border frame */}
+            <div className="relative rounded-3xl p-[2px] overflow-hidden shadow-2xl">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-[50%] animate-orbit-spin opacity-60 pointer-events-none"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, var(--accent-primary), transparent 30%, var(--accent-secondary) 55%, transparent 80%, var(--accent-highlight))",
+                }}
               />
+
+              <div
+                className="relative rounded-[22px] p-2 border"
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                }}
+              >
+                <div className="relative w-full h-[350px] sm:h-[400px] overflow-hidden rounded-2xl">
+                  <AnimatePresence mode="wait">
+                    <Motion.img
+                      key={currentPhoto.src}
+                      src={currentPhoto.src}
+                      alt={currentPhoto.alt}
+                      width={currentPhoto.width}
+                      height={currentPhoto.height}
+                      fetchPriority="high"
+                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </AnimatePresence>
+
+                  {/* Portrait switcher dots */}
+                  {photos.length > 1 && (
+                    <div
+                      className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
+                      style={{
+                        backgroundColor: "var(--glass-bg)",
+                        borderColor: "var(--border-subtle)",
+                      }}
+                    >
+                      {photos.map((photo, idx) => {
+                        const isActive = idx === photoIndex;
+                        return (
+                          <button
+                            key={photo.src}
+                            type="button"
+                            onClick={() => setPhotoIndex(idx)}
+                            aria-label={`Show ${photo.label} portrait`}
+                            className="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
+                            style={{
+                              width: isActive ? "20px" : "8px",
+                              backgroundColor: isActive
+                                ? "var(--accent-primary)"
+                                : "var(--text-muted)",
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
 
             {FLOATING_TECH.map((item) => {
@@ -448,14 +520,24 @@ export default function Hero({ onNavigate, onOpenResume }) {
               return (
                 <Motion.div
                   key={item.label}
-                  animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.88 }}
+                  animate={
+                    prefersReducedMotion
+                      ? { opacity: 1, scale: 1 }
+                      : { opacity: 1, scale: 1, y: [0, -6, 0] }
+                  }
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.08, y: -4 }}
                   transition={{
-                    duration: 4.5,
-                    delay: item.delay,
-                    repeat: Infinity,
-                    ease: "easeInOut",
+                    opacity: { duration: 0.4, delay: 0.15 + item.delay * 0.15 },
+                    scale: { duration: 0.4, delay: 0.15 + item.delay * 0.15 },
+                    y: {
+                      duration: 4.5,
+                      delay: item.delay,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    },
                   }}
-                  className={`hidden sm:flex absolute ${item.pos} items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md`}
+                  className={`hidden sm:flex absolute ${item.pos} items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md z-20`}
                   style={{
                     backgroundColor: "var(--card-glass)",
                     borderColor: "var(--border-subtle)",
