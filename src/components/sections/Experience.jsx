@@ -77,13 +77,15 @@ export default function Experience() {
                         <LuBriefcase className="text-xs" />
                         <span>{item.type}</span>
                       </span>
-                      <span
-                        className="font-mono-code inline-flex items-center gap-1 text-xs"
-                        style={{ color: "var(--text-secondary)" }}
-                      >
-                        <LuCalendar className="text-xs" />
-                        <span>{item.duration}</span>
-                      </span>
+                      {item.duration && (
+                        <span
+                          className="font-mono-code inline-flex items-center gap-1 text-xs"
+                          style={{ color: "var(--text-secondary)" }}
+                        >
+                          <LuCalendar className="text-xs" />
+                          <span>{item.duration}</span>
+                        </span>
+                      )}
                     </div>
 
                     <h3

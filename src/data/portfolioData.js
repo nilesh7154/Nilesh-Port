@@ -696,7 +696,7 @@ export const EXPERIENCE_TIMELINE = [
     role: "Full Stack Java Development Trainee",
     organization: "Net-Tech India, Thane",
     type: "Technical Training",
-    duration: "July 2024 – Sep 2025",
+    duration: null,
     location: "Thane, Maharashtra",
     responsibilities: [
       "Completed structured full-stack Java training spanning Core & Advanced Java, Spring Boot, Hibernate, and Spring Data JPA.",
