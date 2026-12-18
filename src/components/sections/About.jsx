@@ -175,7 +175,7 @@ export default function About({ onOpenResume }) {
                     B.E. Computer Science &amp; Engineering (2026)
                   </h3>
                   <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
-                    <AnimatedCgpa target={8.01} /> · Based in {PROFILE.location} (Hometown: {PROFILE.hometown})
+                    <AnimatedCgpa target={8.01} /> (74.70%) · Based in {PROFILE.location} (Hometown: {PROFILE.hometown})
                   </p>
                 </div>
               </div>

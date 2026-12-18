@@ -737,32 +737,48 @@ export const EXPERIENCE_TIMELINE = [
 export const EDUCATION_TIMELINE = [
   {
     id: "be-cse",
+    level: "B.E. · Engineering Degree",
     degree: "Bachelor of Engineering (B.E.) in Computer Science & Engineering",
+    stream: "Computer Science & Engineering",
     institute: "Shri Jaykumar Rawal Institute of Technology, Dondaicha",
-    university: "KBC North Maharashtra University, Jalgaon",
+    university:
+      "Kavayitri Bahinabai Chaudhari North Maharashtra University (KBCNMU), Jalgaon",
     duration: "2022 – 2026",
-    score: "8.01 CGPA",
+    score: "8.01 / 10.00 CGPA",
+    subScore: "74.70%",
     priority: true,
     highlights:
-      "Focused on Core Java, Object-Oriented Design, DBMS, Data Structures, Computer Networks, and Full-Stack Software Development.",
+      "Graduated in 2026 with strong grounding in Core Java, Object-Oriented Programming (OOP), Data Structures, DBMS, Software Engineering, Computer Networks, and Full-Stack Web Development.",
   },
   {
     id: "hsc",
-    degree: "Higher Secondary Certificate (HSC – Class XII, Science)",
+    level: "12th · HSC",
+    degree: "Higher Secondary Certificate (12th / HSC – Class XII)",
+    stream: "Science Stream",
     institute: "AGRG Junior Science College, Shendurni, Jalgaon",
-    university: "Maharashtra State Board",
+    university:
+      "Maharashtra State Board of Secondary and Higher Secondary Education",
     duration: "2021 – 2022",
     score: "77.33%",
+    subScore: "Class XII",
     priority: false,
+    highlights:
+      "Completed 12th (HSC) in the Science stream from Shendurni, Jalgaon under the Maharashtra State Board.",
   },
   {
     id: "ssc",
-    degree: "Secondary School Certificate (SSC – Class X)",
+    level: "10th · SSC",
+    degree: "Secondary School Certificate (10th / SSC – Class X)",
+    stream: "Secondary Education",
     institute: "K.S. Pawar School, Varsade, Pachora, Jalgaon",
-    university: "Maharashtra State Board",
+    university:
+      "Maharashtra State Board of Secondary and Higher Secondary Education",
     duration: "2019 – 2020",
     score: "85.40%",
+    subScore: "Class X",
     priority: false,
+    highlights:
+      "Completed 10th (SSC) secondary schooling at Varsade, Pachora, Jalgaon under the Maharashtra State Board.",
   },
 ];
 
