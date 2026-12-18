@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion as Motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion as Motion, useReducedMotion } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
 import {
   LuCheck,
@@ -11,8 +13,19 @@ import {
   LuX,
 } from "react-icons/lu";
 import { PROJECTS } from "../../data/portfolioData";
+import {
+  EASE_PREMIUM,
+  GSAP_EASE,
+  MOTION_DURATION,
+  MOTION_STAGGER,
+  SPRING_CONTROLLED,
+  isCompactOrTouchDevice,
+  supportsFinePointer,
+} from "../../utils/motionConfig";
 import SectionHeading from "../common/SectionHeading";
 import SpotlightCard from "../common/SpotlightCard";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const PROJECT_CATEGORIES = [
   "All",
@@ -111,11 +124,12 @@ function CaseStudyModal({ project, onClose }) {
           className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <Motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: MOTION_DURATION.modal, ease: EASE_PREMIUM }}
             onClick={(e) => e.stopPropagation()}
+            data-lenis-prevent
             className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl border p-6 sm:p-8 shadow-2xl space-y-6"
             style={{
               backgroundColor: "var(--bg-card)",
@@ -354,11 +368,43 @@ function CaseStudyModal({ project, onClose }) {
 export default function Projects() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeProject, setActiveProject] = useState(null);
+  const gridRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const allowTilt =
+    !prefersReducedMotion && supportsFinePointer() && !isCompactOrTouchDevice();
 
   const filtered =
     selectedCategory === "All"
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === selectedCategory);
+
+  useEffect(() => {
+    if (prefersReducedMotion || !gridRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      const reveals = gsap.utils.toArray(".project-media-reveal");
+      reveals.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(8% 0% 8% 0% round 12px)", opacity: 0.7 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 12px)",
+            opacity: 1,
+            duration: MOTION_DURATION.section,
+            ease: GSAP_EASE.ui,
+            clearProps: "clipPath,opacity",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, selectedCategory]);
 
   return (
     <section
@@ -398,7 +444,7 @@ export default function Projects() {
                 {active && (
                   <Motion.span
                     layoutId="projectsFilterPill"
-                    transition={{ type: "spring", stiffness: 350, damping: 28 }}
+                    transition={SPRING_CONTROLLED.micro}
                     className="absolute inset-0 rounded-xl"
                     style={{
                       background:
@@ -413,19 +459,27 @@ export default function Projects() {
         </div>
 
         {/* Projects Bento Grid */}
-        <Motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-7">
+        <Motion.div ref={gridRef} layout className="grid grid-cols-1 md:grid-cols-2 gap-7">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, idx) => (
               <Motion.div
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 18 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.32, delay: idx * 0.04 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
+                transition={{
+                  duration: MOTION_DURATION.card,
+                  delay: idx * MOTION_STAGGER.tight,
+                  ease: EASE_PREMIUM,
+                }}
                 className={project.featured && selectedCategory === "All" && idx === 0 ? "md:col-span-2" : ""}
               >
-                <SpotlightCard as="article" tilt className="p-6 h-full flex flex-col justify-between">
+                <SpotlightCard
+                  as="article"
+                  tilt={allowTilt}
+                  className="p-6 h-full flex flex-col justify-between"
+                >
                   <div
                     className={
                       project.featured && selectedCategory === "All" && idx === 0
@@ -434,11 +488,11 @@ export default function Projects() {
                     }
                   >
                     <div
-                      className={
+                      className={`project-media-reveal ${
                         project.featured && selectedCategory === "All" && idx === 0
                           ? "lg:col-span-5"
                           : ""
-                      }
+                      }`}
                     >
                       {project.image ? (
                         <div
@@ -549,7 +603,7 @@ export default function Projects() {
                         {project.tech.map((t) => (
                           <span
                             key={t}
-                            className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg border"
+                            className="font-mono-code text-[11px] px-2.5 py-1 rounded-lg border transition-colors duration-200 hover:border-[var(--accent-primary)]"
                             style={{
                               backgroundColor: "var(--bg-secondary)",
                               borderColor: "var(--border-subtle)",
@@ -571,7 +625,7 @@ export default function Projects() {
                     <button
                       type="button"
                       onClick={() => setActiveProject(project)}
-                      className="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition hover:opacity-85"
+                      className="px-3.5 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition hover:opacity-85 active:scale-[0.97]"
                       style={{
                         backgroundColor: "var(--bg-elevated)",
                         borderColor: "var(--border-subtle)",
@@ -585,10 +639,10 @@ export default function Projects() {
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
+                      className="group/gh inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
                       style={{ color: "var(--accent-primary)" }}
                     >
-                      <FaGithub className="text-sm" />
+                      <FaGithub className="text-sm transition-transform duration-200 group-hover/gh:scale-110" />
                       <span>{project.backendGithub ? "Frontend" : "GitHub"}</span>
                     </a>
 
@@ -597,10 +651,10 @@ export default function Projects() {
                         href={project.backendGithub}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
+                        className="group/be inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
                         style={{ color: "var(--accent-secondary)" }}
                       >
-                        <FaGithub className="text-sm" />
+                        <FaGithub className="text-sm transition-transform duration-200 group-hover/be:scale-110" />
                         <span>Backend</span>
                       </a>
                     )}
@@ -610,14 +664,14 @@ export default function Projects() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-shine ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 transition hover:opacity-90"
+                        className="btn-shine group/live ml-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-950 transition hover:opacity-90 active:scale-[0.97]"
                         style={{
                           background:
                             "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",
                         }}
                       >
                         <span>Live Demo</span>
-                        <LuExternalLink />
+                        <LuExternalLink className="transition-transform duration-200 group-hover/live:translate-x-0.5 group-hover/live:-translate-y-0.5" />
                       </a>
                     )}
                   </div>

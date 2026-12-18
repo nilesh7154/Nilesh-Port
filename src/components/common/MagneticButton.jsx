@@ -1,32 +1,49 @@
-import { useRef, useState } from "react";
-import { motion as Motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import {
+  motion as Motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import {
+  SPRING_CONTROLLED,
+  isCompactOrTouchDevice,
+  supportsFinePointer,
+} from "../../utils/motionConfig";
 
 export default function MagneticButton({
   children,
   className = "",
-  strength = 0.22,
+  strength = 0.24,
+  disabled = false,
   ...props
 }) {
   const ref = useRef(null);
   const prefersReducedMotion = useReducedMotion();
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
 
-  const canMagnetize =
+  const springX = useSpring(x, SPRING_CONTROLLED.magnetic);
+  const springY = useSpring(y, SPRING_CONTROLLED.magnetic);
+
+  const magneticEnabled =
+    !disabled &&
     !prefersReducedMotion &&
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    supportsFinePointer() &&
+    !isCompactOrTouchDevice();
 
   const handleMouseMove = (e) => {
-    if (!canMagnetize || !ref.current) return;
+    if (!magneticEnabled || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const dx = (e.clientX - (rect.left + rect.width / 2)) * strength;
-    const dy = (e.clientY - (rect.top + rect.height / 2)) * strength;
-    setOffset({ x: dx, y: dy });
+    const offsetX = (e.clientX - (rect.left + rect.width / 2)) * strength;
+    const offsetY = (e.clientY - (rect.top + rect.height / 2)) * strength;
+    x.set(offsetX);
+    y.set(offsetY);
   };
 
   const handleMouseLeave = () => {
-    setOffset({ x: 0, y: 0 });
+    x.set(0);
+    y.set(0);
   };
 
   return (
@@ -34,9 +51,10 @@ export default function MagneticButton({
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      animate={{ x: offset.x, y: offset.y }}
-      transition={{ type: "spring", stiffness: 280, damping: 20, mass: 0.5 }}
-      className={`inline-block ${className}`}
+      whileTap={prefersReducedMotion || disabled ? undefined : { scale: 0.97 }}
+      transition={SPRING_CONTROLLED.micro}
+      style={magneticEnabled ? { x: springX, y: springY } : undefined}
+      className={`inline-flex ${className}`}
       {...props}
     >
       {children}

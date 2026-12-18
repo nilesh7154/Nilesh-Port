@@ -137,9 +137,20 @@ function ConnectionVisualBanner() {
 
 export default function Contact() {
   const formRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const { notify } = useToast();
   const [sending, setSending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
   const [formState, setFormState] = useState({
     name: "",
     email: "",
@@ -174,6 +185,9 @@ export default function Contact() {
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
       notify(`Copied ${PROFILE.email}`);
     } catch {
       notify("Unable to copy email automatically", "error");
@@ -183,6 +197,7 @@ export default function Contact() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormState((prev) => ({ ...prev, [name]: value }));
+    if (submitted) setSubmitted(false);
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
@@ -220,6 +235,7 @@ export default function Contact() {
         formRef.current,
         import.meta.env.VITE_EMAILJS_PUBLIC_KEY
       );
+      setSubmitted(true);
       notify("Message sent! I will get back to you soon.");
       setFormState({ name: "", email: "", subject: "", message: "", website: "" });
       setErrors({});
@@ -267,20 +283,60 @@ export default function Contact() {
                       />
                       <span className="truncate">{PROFILE.email}</span>
                     </a>
-                    <button
+                    <Motion.button
                       type="button"
+                      whileTap={{ scale: 0.92 }}
                       onClick={handleCopyEmail}
-                      aria-label="Copy email address"
-                      title="Copy email"
-                      className="p-2 rounded-lg border shrink-0 cursor-pointer hover:opacity-80"
+                      aria-label={copied ? "Email copied" : "Copy email address"}
+                      title={copied ? "Copied!" : "Copy email"}
+                      className="p-2 rounded-lg border shrink-0 cursor-pointer transition-colors hover:opacity-85"
                       style={{
                         backgroundColor: "var(--bg-elevated)",
-                        borderColor: "var(--border-subtle)",
-                        color: "var(--accent-primary)",
+                        borderColor: copied
+                          ? "var(--accent-highlight)"
+                          : "var(--border-subtle)",
+                        color: copied
+                          ? "var(--accent-highlight)"
+                          : "var(--accent-primary)",
                       }}
                     >
-                      <LuCopy className="text-sm" />
-                    </button>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copied ? (
+                          <Motion.svg
+                            key="check"
+                            initial={{ scale: 0.6, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.6, opacity: 0 }}
+                            transition={{ duration: 0.16 }}
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="w-3.5 h-3.5"
+                          >
+                            <Motion.path
+                              d="M5 13l4 4L19 7"
+                              initial={{ pathLength: 0 }}
+                              animate={{ pathLength: 1 }}
+                              transition={{ duration: 0.24 }}
+                            />
+                          </Motion.svg>
+                        ) : (
+                          <Motion.span
+                            key="copy"
+                            initial={{ scale: 0.7, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.7, opacity: 0 }}
+                            transition={{ duration: 0.14 }}
+                            className="inline-flex"
+                          >
+                            <LuCopy className="text-sm" />
+                          </Motion.span>
+                        )}
+                      </AnimatePresence>
+                    </Motion.button>
                   </div>
 
                   <a
@@ -390,7 +446,7 @@ export default function Contact() {
                       placeholder="Recruiter or Your Name"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? "error-name" : undefined}
-                      className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                      className="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:border-[var(--accent-primary)]"
                       style={{
                         backgroundColor: "var(--bg-secondary)",
                         borderColor: errors.name ? "#F43F5E" : "var(--border-subtle)",
@@ -421,7 +477,7 @@ export default function Contact() {
                       placeholder="you@company.com"
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? "error-email" : undefined}
-                      className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                      className="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:border-[var(--accent-primary)]"
                       style={{
                         backgroundColor: "var(--bg-secondary)",
                         borderColor: errors.email ? "#F43F5E" : "var(--border-subtle)",
@@ -453,7 +509,7 @@ export default function Contact() {
                     placeholder="Software Engineer Opportunity / Project Inquiry"
                     aria-invalid={Boolean(errors.subject)}
                     aria-describedby={errors.subject ? "error-subject" : undefined}
-                    className="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:border-[var(--accent-primary)]"
                     style={{
                       backgroundColor: "var(--bg-secondary)",
                       borderColor: errors.subject ? "#F43F5E" : "var(--border-subtle)",
@@ -484,7 +540,7 @@ export default function Contact() {
                     placeholder="Share role details, interview scheduling, or project context..."
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? "error-message" : undefined}
-                    className="w-full px-4 py-3 rounded-xl border text-sm resize-none focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border text-sm resize-none transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/25 focus:border-[var(--accent-primary)]"
                     style={{
                       backgroundColor: "var(--bg-secondary)",
                       borderColor: errors.message ? "#F43F5E" : "var(--border-subtle)",
@@ -498,6 +554,41 @@ export default function Contact() {
                   )}
                 </div>
               </div>
+
+              <AnimatePresence>
+                {submitted && (
+                  <Motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.22 }}
+                    className="flex items-center gap-2.5 px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium"
+                    style={{
+                      backgroundColor: "var(--bg-elevated)",
+                      borderColor: "var(--accent-highlight)",
+                      color: "var(--accent-highlight)",
+                    }}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-4 h-4 shrink-0"
+                    >
+                      <Motion.path
+                        d="M5 13l4 4L19 7"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        transition={{ duration: 0.35 }}
+                      />
+                    </svg>
+                    <span>Thank you! Your message has been delivered.</span>
+                  </Motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button

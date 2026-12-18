@@ -1,17 +1,104 @@
-import { useRef } from "react";
-import { motion as Motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
 import { LuBriefcase, LuBuilding2, LuCalendar, LuCheck, LuMapPin } from "react-icons/lu";
 import { EXPERIENCE_TIMELINE } from "../../data/portfolioData";
+import { GSAP_EASE, MOTION_DURATION } from "../../utils/motionConfig";
 import SectionHeading from "../common/SectionHeading";
 import SpotlightCard from "../common/SpotlightCard";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Experience() {
   const containerRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 80%", "end 60%"],
-  });
-  const lineScaleY = useSpring(scrollYProgress, { stiffness: 130, damping: 24 });
+  const railProgressRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion || !containerRef.current) return undefined;
+
+    const ctx = gsap.context(() => {
+      if (railProgressRef.current) {
+        gsap.fromTo(
+          railProgressRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top 78%",
+              end: "bottom 62%",
+              scrub: 0.45,
+            },
+          }
+        );
+      }
+
+      const items = gsap.utils.toArray(".exp-timeline-item");
+      items.forEach((item) => {
+        const node = item.querySelector(".exp-timeline-node");
+        const date = item.querySelector(".exp-timeline-date");
+        const card = item.querySelector(".exp-timeline-card");
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: item,
+            start: "top 84%",
+            once: true,
+          },
+        });
+
+        if (node) {
+          tl.fromTo(
+            node,
+            { scale: 0.4, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: MOTION_DURATION.card,
+              ease: GSAP_EASE.ui,
+              clearProps: "transform,opacity",
+            },
+            0
+          );
+        }
+
+        if (card) {
+          tl.fromTo(
+            card,
+            { x: -18, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: MOTION_DURATION.section,
+              ease: GSAP_EASE.ui,
+              clearProps: "transform,opacity",
+            },
+            0.05
+          );
+        }
+
+        if (date) {
+          tl.fromTo(
+            date,
+            { opacity: 0, y: 6 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: MOTION_DURATION.card,
+              ease: GSAP_EASE.micro,
+              clearProps: "transform,opacity",
+            },
+            0.14
+          );
+        }
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
 
   return (
     <section
@@ -33,65 +120,62 @@ export default function Experience() {
             className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full"
             style={{ backgroundColor: "var(--border-subtle)" }}
           />
-          <Motion.div
+          <div
+            ref={railProgressRef}
             aria-hidden="true"
             style={{
-              scaleY: lineScaleY,
+              transform: prefersReducedMotion ? "scaleY(1)" : "scaleY(0)",
               background:
                 "linear-gradient(180deg, var(--accent-primary), var(--accent-secondary), var(--accent-highlight))",
             }}
-            className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full origin-top"
+            className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full origin-top will-change-transform"
           />
 
-          {EXPERIENCE_TIMELINE.map((item, idx) => (
-            <Motion.div
-              key={item.id}
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, delay: idx * 0.06 }}
-              className="relative"
-            >
+          {EXPERIENCE_TIMELINE.map((item) => (
+            <div key={item.id} className="exp-timeline-item relative">
               {/* Timeline dot */}
               <span
                 aria-hidden="true"
-                className="absolute -left-[25px] sm:-left-[33px] top-6 w-4 h-4 rounded-full border-4 flex items-center justify-center"
+                className="exp-timeline-node absolute -left-[25px] sm:-left-[33px] top-6 w-4 h-4 rounded-full border-4 flex items-center justify-center"
                 style={{
                   backgroundColor: "var(--accent-primary)",
                   borderColor: "var(--bg-main)",
                 }}
               >
-                <span
-                  className="absolute inset-0 rounded-full animate-soft-ping"
-                  style={{ backgroundColor: "var(--accent-primary)" }}
-                />
+                {!prefersReducedMotion && (
+                  <span
+                    className="absolute inset-0 rounded-full animate-soft-ping"
+                    style={{ backgroundColor: "var(--accent-primary)" }}
+                  />
+                )}
               </span>
 
-              <SpotlightCard hoverLift as="article" className="p-6 sm:p-7">
-                <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span
-                        className="font-mono-code inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border"
-                        style={{
-                          backgroundColor: "var(--bg-elevated)",
-                          borderColor: "var(--border-subtle)",
-                          color: "var(--accent-highlight)",
-                        }}
-                      >
-                        <LuBriefcase className="text-xs" />
-                        <span>{item.type}</span>
-                      </span>
-                      {item.duration && (
+              <div className="exp-timeline-card">
+                <SpotlightCard hoverLift as="article" className="p-6 sm:p-7">
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
                         <span
-                          className="font-mono-code inline-flex items-center gap-1 text-xs"
-                          style={{ color: "var(--text-secondary)" }}
+                          className="font-mono-code inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border"
+                          style={{
+                            backgroundColor: "var(--bg-elevated)",
+                            borderColor: "var(--border-subtle)",
+                            color: "var(--accent-highlight)",
+                          }}
                         >
-                          <LuCalendar className="text-xs" />
-                          <span>{item.duration}</span>
+                          <LuBriefcase className="text-xs" />
+                          <span>{item.type}</span>
                         </span>
-                      )}
-                    </div>
+                        {item.duration && (
+                          <span
+                            className="exp-timeline-date font-mono-code inline-flex items-center gap-1 text-xs"
+                            style={{ color: "var(--text-secondary)" }}
+                          >
+                            <LuCalendar className="text-xs" />
+                            <span>{item.duration}</span>
+                          </span>
+                        )}
+                      </div>
 
                     <h3
                       className="font-heading text-xl font-bold"
@@ -162,7 +246,8 @@ export default function Experience() {
                   ))}
                 </div>
               </SpotlightCard>
-            </Motion.div>
+              </div>
+            </div>
           ))}
         </div>
       </div>

@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
 import { motion as Motion, useReducedMotion } from "framer-motion";
+import {
+  SPRING_CONTROLLED,
+  isCompactOrTouchDevice,
+  supportsFinePointer,
+} from "../../utils/motionConfig";
 
 export default function SpotlightCard({
   children,
@@ -15,13 +20,11 @@ export default function SpotlightCard({
   const [coords, setCoords] = useState({ x: 0, y: 0, active: false });
   const [tiltState, setTiltState] = useState({ rotateX: 0, rotateY: 0 });
 
-  const supportsFinePointer =
-    typeof window !== "undefined" &&
-    window.matchMedia &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const canTrackPointer =
+    !prefersReducedMotion && supportsFinePointer() && !isCompactOrTouchDevice();
 
   const handleMouseMove = (e) => {
-    if (prefersReducedMotion || !supportsFinePointer || !cardRef.current) return;
+    if (!canTrackPointer || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -52,17 +55,17 @@ export default function SpotlightCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       whileHover={
-        hoverLift && !prefersReducedMotion ? { y: -4 } : undefined
+        hoverLift && canTrackPointer ? { y: -4 } : undefined
       }
       animate={
-        tilt && !prefersReducedMotion
+        tilt && canTrackPointer
           ? {
               rotateX: tiltState.rotateX,
               rotateY: tiltState.rotateY,
             }
           : undefined
       }
-      transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      transition={SPRING_CONTROLLED.magnetic}
       style={{
         transformStyle: tilt ? "preserve-3d" : undefined,
         backgroundColor: "var(--card-glass)",

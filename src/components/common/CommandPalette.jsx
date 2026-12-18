@@ -208,7 +208,10 @@ export default function CommandPalette({
               </button>
             </div>
 
-            <div className="max-h-[55vh] overflow-y-auto p-2 space-y-1">
+            <div
+              data-lenis-prevent
+              className="max-h-[55vh] overflow-y-auto p-2 space-y-1"
+            >
               {filtered.length === 0 ? (
                 <p
                   className="text-center py-8 text-sm"

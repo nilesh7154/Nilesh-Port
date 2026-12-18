@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { LuCircleCheck, LuCircleAlert, LuInfo, LuX } from "react-icons/lu";
+import { EASE_PREMIUM, MOTION_DURATION } from "../../utils/motionConfig";
 
 const ToastContext = createContext(null);
 
@@ -49,7 +50,7 @@ export function ToastProvider({ children }) {
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                transition={{ duration: 0.22 }}
+                transition={{ duration: MOTION_DURATION.modal, ease: EASE_PREMIUM }}
                 className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border backdrop-blur-md ${accent}`}
                 style={{ backgroundColor: "var(--bg-card)", color: "var(--text-primary)" }}
               >

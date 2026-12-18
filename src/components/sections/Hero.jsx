@@ -17,6 +17,17 @@ import {
 } from "react-icons/lu";
 import { PROFILE } from "../../data/portfolioData";
 import MagneticButton from "../common/MagneticButton";
+import TextScramble from "../common/TextScramble";
+import Tooltip from "../common/Tooltip";
+import {
+  EASE_PREMIUM,
+  GSAP_EASE,
+  MOTION_DURATION,
+  MOTION_STAGGER,
+  isCompactOrTouchDevice,
+  supportsFinePointer,
+} from "../../utils/motionConfig";
+import gsap from "gsap";
 
 function ConstellationCanvas() {
   const canvasRef = useRef(null);
@@ -129,6 +140,7 @@ function ConstellationCanvas() {
 const FLOATING_TECH = [
   {
     label: "Java 21",
+    tip: "Core Java · OOP · Collections · Concurrency",
     icon: FaJava,
     color: "#F59E0B",
     pos: "top-6 -left-4 sm:-left-8",
@@ -136,32 +148,106 @@ const FLOATING_TECH = [
   },
   {
     label: "Spring Boot",
+    tip: "REST APIs · Spring Security · JPA / Hibernate",
     icon: SiSpringboot,
     color: "#2DD4BF",
     pos: "top-16 -right-3 sm:-right-7",
-    delay: 0.7,
+    delay: 0.65,
   },
   {
     label: "React.js",
+    tip: "Component Architecture · Hooks · Tailwind CSS",
     icon: FaReact,
     color: "#38BDF8",
     pos: "bottom-16 -left-3 sm:-left-7",
-    delay: 1.2,
+    delay: 1.15,
   },
   {
     label: "PostgreSQL",
+    tip: "Relational Schemas · SQL · Flyway Migrations",
     icon: SiPostgresql,
     color: "#8B5CF6",
     pos: "bottom-5 -right-3 sm:-right-6",
-    delay: 1.8,
+    delay: 1.65,
+  },
+  {
+    label: "GitHub",
+    tip: "Version Control · Branches · CI Collaboration",
+    icon: FaGithub,
+    color: "var(--text-primary)",
+    pos: "top-1/2 -left-6 sm:-left-11 -translate-y-1/2",
+    delay: 2.15,
   },
 ];
 
 export default function Hero({ onNavigate, onOpenResume }) {
   const prefersReducedMotion = useReducedMotion();
   const heroRef = useRef(null);
+  const portraitFrameRef = useRef(null);
+  const heroSpotRef = useRef(null);
   const [roleIndex, setRoleIndex] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
+
+  const interactiveDesktop =
+    !prefersReducedMotion && supportsFinePointer() && !isCompactOrTouchDevice();
+
+  useEffect(() => {
+    if (prefersReducedMotion || !heroRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      if (portraitFrameRef.current) {
+        gsap.fromTo(
+          portraitFrameRef.current,
+          { clipPath: "inset(8% 0% 8% 0% round 22px)", opacity: 0.25 },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 22px)",
+            opacity: 1,
+            duration: MOTION_DURATION.hero,
+            ease: GSAP_EASE.dramatic,
+            clearProps: "clipPath",
+          }
+        );
+      }
+
+      gsap.from(".hero-gsap-stagger", {
+        y: 16,
+        opacity: 0,
+        duration: MOTION_DURATION.hero * 0.8,
+        stagger: MOTION_STAGGER.normal,
+        ease: GSAP_EASE.ui,
+        clearProps: "transform,opacity",
+      });
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
+  const handleHeroMouseMove = (e) => {
+    if (!interactiveDesktop || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (heroSpotRef.current) {
+      heroSpotRef.current.style.opacity = "1";
+      heroSpotRef.current.style.background = `radial-gradient(560px circle at ${x}px ${y}px, rgba(56, 189, 248, 0.13), rgba(139, 92, 246, 0.05) 35%, transparent 65%)`;
+    }
+    if (portraitFrameRef.current) {
+      const normX = (x / rect.width - 0.5) * 2;
+      const normY = (y / rect.height - 0.5) * 2;
+      portraitFrameRef.current.style.transform = `perspective(1000px) rotateY(${(
+        normX * 4
+      ).toFixed(2)}deg) rotateX(${(-normY * 4).toFixed(2)}deg)`;
+    }
+  };
+
+  const handleHeroMouseLeave = () => {
+    if (heroSpotRef.current) {
+      heroSpotRef.current.style.opacity = "0";
+    }
+    if (portraitFrameRef.current) {
+      portraitFrameRef.current.style.transform =
+        "perspective(1000px) rotateY(0deg) rotateX(0deg)";
+    }
+  };
 
   const photos = PROFILE.portraitGallery || [
     { src: PROFILE.portraitWebp, alt: PROFILE.name, label: "Portrait", width: 760, height: 832 },
@@ -195,9 +281,28 @@ export default function Hero({ onNavigate, onOpenResume }) {
     <section
       id="home"
       ref={heroRef}
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={handleHeroMouseLeave}
       className="relative min-h-[calc(100vh-4.5rem)] flex items-center py-14 sm:py-20 px-4 sm:px-6 overflow-hidden bg-arch-grid"
     >
       <ConstellationCanvas />
+
+      {/* Soft Aurora Gradient Mesh */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-44 left-1/2 -translate-x-1/2 w-[920px] max-w-[130vw] h-[380px] opacity-30 blur-[110px] animate-aurora-slow"
+        style={{
+          background:
+            "radial-gradient(ellipse at 25% 40%, var(--accent-primary), transparent 60%), radial-gradient(ellipse at 75% 50%, var(--accent-secondary), transparent 60%)",
+        }}
+      />
+
+      {/* Interactive desktop cursor spotlight (zero React re-render) */}
+      <div
+        ref={heroSpotRef}
+        aria-hidden="true"
+        className="pointer-events-none hidden md:block absolute inset-0 opacity-0 transition-opacity duration-300"
+      />
 
       {/* Ambient gradient lighting with subtle scroll parallax */}
       <Motion.div
@@ -207,7 +312,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
             ? { background: "var(--accent-primary)" }
             : { background: "var(--accent-primary)", y: glowParallaxY }
         }
-        className="pointer-events-none absolute -top-32 left-1/4 w-[460px] h-[460px] rounded-full blur-[120px] opacity-25"
+        className="pointer-events-none absolute -top-32 left-1/4 w-[460px] h-[460px] rounded-full blur-[120px] opacity-20"
       />
       <Motion.div
         aria-hidden="true"
@@ -222,12 +327,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
       <div className="relative z-10 max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
         {/* Left: Engineering Introduction */}
         <div className="lg:col-span-7 space-y-6">
-          <Motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="flex flex-wrap items-center gap-2.5"
-          >
+          <div className="hero-gsap-stagger flex flex-wrap items-center gap-2.5">
             <span
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border"
               style={{
@@ -261,23 +361,20 @@ export default function Hero({ onNavigate, onOpenResume }) {
               <LuMapPin style={{ color: "var(--accent-primary)" }} />
               {PROFILE.location}
             </span>
-          </Motion.div>
+          </div>
 
           <div className="space-y-3">
             <div className="overflow-hidden">
-              <Motion.h1
-                initial={prefersReducedMotion ? false : { y: "100%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="font-heading text-fluid-hero font-bold tracking-tight"
+              <h1
+                className="hero-gsap-stagger font-heading text-fluid-hero font-bold tracking-tight"
                 style={{ color: "var(--text-primary)" }}
               >
                 Hi, I&apos;m{" "}
                 <span className="gradient-text-brand">{PROFILE.shortName}.</span>
-              </Motion.h1>
+              </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="hero-gsap-stagger flex flex-wrap items-center gap-2.5">
               <p
                 className="font-heading text-lg sm:text-2xl font-semibold"
                 style={{ color: "var(--text-primary)" }}
@@ -285,57 +382,43 @@ export default function Hero({ onNavigate, onOpenResume }) {
                 {PROFILE.roleTitle}
               </p>
               <span
-                className="font-mono-code inline-flex items-center px-3 py-1 rounded-lg border text-xs overflow-hidden min-w-[185px] justify-center"
+                className="font-mono-code inline-flex items-center px-3 py-1 rounded-lg border text-xs overflow-hidden min-w-[200px] justify-center"
                 style={{
                   backgroundColor: "var(--bg-elevated)",
                   borderColor: "var(--border-subtle)",
                   color: "var(--accent-primary)",
                 }}
               >
-                <AnimatePresence mode="wait">
-                  <Motion.span
-                    key={PROFILE.roles[roleIndex]}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    {PROFILE.roles[roleIndex]}
-                  </Motion.span>
-                </AnimatePresence>
+                <TextScramble
+                  text={PROFILE.roles[roleIndex]}
+                  triggerKey={roleIndex}
+                  duration={440}
+                />
               </span>
             </div>
           </div>
 
-          <Motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.12 }}
-            className="text-base sm:text-lg max-w-2xl leading-relaxed"
+          <p
+            className="hero-gsap-stagger text-base sm:text-lg max-w-2xl leading-relaxed"
             style={{ color: "var(--text-secondary)" }}
           >
             {PROFILE.heroDescription}
-          </Motion.p>
+          </p>
 
           {/* Primary Actions */}
-          <Motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="flex flex-wrap items-center gap-3 pt-1"
-          >
+          <div className="hero-gsap-stagger flex flex-wrap items-center gap-3 pt-1">
             <MagneticButton>
               <button
                 type="button"
                 onClick={() => onNavigate("projects")}
-                className="btn-shine inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-950 shadow-lg cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
+                className="btn-shine group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-950 shadow-lg cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
                 style={{
                   background:
                     "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",
                 }}
               >
                 <span>View Projects</span>
-                <LuArrowRight />
+                <LuArrowRight className="transition-transform duration-200 group-hover:translate-x-1" />
               </button>
             </MagneticButton>
 
@@ -343,14 +426,17 @@ export default function Hero({ onNavigate, onOpenResume }) {
               <a
                 href={PROFILE.resumeUrl}
                 download={PROFILE.resumeFilename}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm border transition hover:opacity-90 active:scale-[0.98]"
+                className="group inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm border transition hover:opacity-90 active:scale-[0.98]"
                 style={{
                   backgroundColor: "var(--card-glass)",
                   borderColor: "var(--border-subtle)",
                   color: "var(--text-primary)",
                 }}
               >
-                <LuDownload style={{ color: "var(--accent-primary)" }} />
+                <LuDownload
+                  className="transition-transform duration-200 group-hover:translate-y-0.5"
+                  style={{ color: "var(--accent-primary)" }}
+                />
                 <span>Download Resume</span>
               </a>
             </MagneticButton>
@@ -358,7 +444,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
             <button
               type="button"
               onClick={onOpenResume}
-              className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-xl text-sm font-medium border cursor-pointer transition hover:opacity-90"
+              className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-xl text-sm font-medium border cursor-pointer transition hover:opacity-90 active:scale-[0.98]"
               style={{
                 backgroundColor: "transparent",
                 borderColor: "var(--border-subtle)",
@@ -368,50 +454,52 @@ export default function Hero({ onNavigate, onOpenResume }) {
               <LuEye />
               <span>Preview PDF</span>
             </button>
-          </Motion.div>
+          </div>
 
           {/* GitHub & LinkedIn quick links */}
-          <Motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="flex flex-wrap items-center gap-4 pt-1"
-          >
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              <FaGithub className="text-lg" style={{ color: "var(--text-primary)" }} />
-              <span>github.com/{PROFILE.githubUsername}</span>
-            </a>
+          <div className="hero-gsap-stagger flex flex-wrap items-center gap-4 pt-1">
+            <MagneticButton strength={0.18}>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 px-3 py-1.5 -ml-3 rounded-lg text-sm font-medium transition hover:opacity-85"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                <FaGithub className="text-lg transition-transform duration-200 group-hover:scale-110" style={{ color: "var(--text-primary)" }} />
+                <span>github.com/{PROFILE.githubUsername}</span>
+              </a>
+            </MagneticButton>
 
             <span style={{ color: "var(--border-subtle)" }}>•</span>
 
-            <a
-              href={PROFILE.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              <FaLinkedin className="text-lg" style={{ color: "var(--accent-primary)" }} />
-              <span>linkedin.com/in/rathod-nilesh7154</span>
-            </a>
-          </Motion.div>
+            <MagneticButton strength={0.18}>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2 px-3 py-1.5 -ml-3 sm:ml-0 rounded-lg text-sm font-medium transition hover:opacity-85"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                <FaLinkedin className="text-lg transition-transform duration-200 group-hover:scale-110" style={{ color: "var(--accent-primary)" }} />
+                <span>linkedin.com/in/rathod-nilesh7154</span>
+              </a>
+            </MagneticButton>
+          </div>
         </div>
 
         {/* Right: Portrait + Floating Tech Badges */}
         <Motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
+          transition={{ duration: MOTION_DURATION.hero * 0.75, delay: 0.08, ease: EASE_PREMIUM }}
           style={prefersReducedMotion ? undefined : { y: portraitParallaxY }}
           className="lg:col-span-5 flex justify-center"
         >
-          <div className="relative w-64 sm:w-72 md:w-80">
+          <div
+            ref={portraitFrameRef}
+            className="relative w-64 sm:w-72 md:w-80 transition-transform duration-200 ease-out"
+          >
             {/* Soft gradient halo */}
             <div
               aria-hidden="true"
@@ -452,7 +540,7 @@ export default function Hero({ onNavigate, onOpenResume }) {
                       initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }}
-                      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: MOTION_DURATION.section, ease: EASE_PREMIUM }}
                       className="w-full h-full object-cover object-top"
                     />
                   </AnimatePresence>
@@ -503,8 +591,8 @@ export default function Hero({ onNavigate, onOpenResume }) {
                   }
                   whileHover={prefersReducedMotion ? undefined : { scale: 1.08, y: -4 }}
                   transition={{
-                    opacity: { duration: 0.4, delay: 0.15 + item.delay * 0.15 },
-                    scale: { duration: 0.4, delay: 0.15 + item.delay * 0.15 },
+                    opacity: { duration: MOTION_DURATION.card, delay: 0.14 + item.delay * 0.12 },
+                    scale: { duration: MOTION_DURATION.card, delay: 0.14 + item.delay * 0.12 },
                     y: {
                       duration: 4.5,
                       delay: item.delay,
@@ -512,15 +600,21 @@ export default function Hero({ onNavigate, onOpenResume }) {
                       ease: "easeInOut",
                     },
                   }}
-                  className={`hidden sm:flex absolute ${item.pos} items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md z-20`}
-                  style={{
-                    backgroundColor: "var(--card-glass)",
-                    borderColor: "var(--border-subtle)",
-                    color: "var(--text-primary)",
-                  }}
+                  className={`hidden sm:flex absolute ${item.pos} z-20`}
                 >
-                  <Icon className="text-base shrink-0" style={{ color: item.color }} />
-                  <span className="font-mono-code text-xs font-medium">{item.label}</span>
+                  <Tooltip content={item.tip}>
+                    <div
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md cursor-default"
+                      style={{
+                        backgroundColor: "var(--card-glass)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      <Icon className="text-base shrink-0" style={{ color: item.color }} />
+                      <span className="font-mono-code text-xs font-medium">{item.label}</span>
+                    </div>
+                  </Tooltip>
                 </Motion.div>
               );
             })}

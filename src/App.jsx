@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import ReactGA from "react-ga4";
 import { NAV_ITEMS } from "./data/portfolioData";
 import { useTheme } from "./hooks/useTheme";
+import { useLenisGsap } from "./hooks/useLenisGsap";
 import { ToastProvider } from "./components/common/ToastProvider";
 import NotFound from "./components/common/NotFound";
 import Navbar from "./components/layout/Navbar";
@@ -29,6 +30,9 @@ function PortfolioApp() {
   const [pathname, setPathname] = useState(() =>
     typeof window !== "undefined" ? window.location.pathname : "/"
   );
+  const { scrollToTarget } = useLenisGsap({
+    locked: paletteOpen || resumeOpen,
+  });
 
   useEffect(() => {
     const trackingId = import.meta.env.VITE_GA_ID?.trim();
@@ -83,18 +87,18 @@ function PortfolioApp() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  const scrollToSection = useCallback((id) => {
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToSection = useCallback(
+    (id) => {
+      scrollToTarget(id, -14);
       setActiveSection(id);
-    }
-  }, []);
+    },
+    [scrollToTarget]
+  );
 
   const handleScrollTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTarget("top");
     setActiveSection("home");
-  }, []);
+  }, [scrollToTarget]);
 
   const handleGoHome = useCallback(() => {
     window.history.pushState({}, "", "/");

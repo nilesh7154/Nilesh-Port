@@ -3,6 +3,8 @@ import { AnimatePresence, motion as Motion } from "framer-motion";
 import { LuDownload, LuExternalLink, LuFileText, LuX } from "react-icons/lu";
 import { PROFILE } from "../../data/portfolioData";
 
+import { EASE_PREMIUM, MOTION_DURATION } from "../../utils/motionConfig";
+
 export default function ResumeModal({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
@@ -27,11 +29,12 @@ export default function ResumeModal({ open, onClose }) {
           className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <Motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: MOTION_DURATION.modal, ease: EASE_PREMIUM }}
             onClick={(e) => e.stopPropagation()}
+            data-lenis-prevent
             className="w-full max-w-4xl h-[85vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden"
             style={{
               backgroundColor: "var(--bg-card)",

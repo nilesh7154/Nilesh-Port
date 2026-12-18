@@ -1,17 +1,104 @@
-import { useRef } from "react";
-import { motion as Motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
 import { LuAward, LuBookOpen, LuBuilding2, LuCalendar, LuGraduationCap } from "react-icons/lu";
 import { EDUCATION_TIMELINE } from "../../data/portfolioData";
+import { GSAP_EASE, MOTION_DURATION } from "../../utils/motionConfig";
 import SectionHeading from "../common/SectionHeading";
 import SpotlightCard from "../common/SpotlightCard";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Education() {
   const timelineRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 82%", "end 60%"],
-  });
-  const lineScaleY = useSpring(scrollYProgress, { stiffness: 130, damping: 24 });
+  const railProgressRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion || !timelineRef.current) return undefined;
+
+    const ctx = gsap.context(() => {
+      if (railProgressRef.current) {
+        gsap.fromTo(
+          railProgressRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: timelineRef.current,
+              start: "top 80%",
+              end: "bottom 60%",
+              scrub: 0.45,
+            },
+          }
+        );
+      }
+
+      const items = gsap.utils.toArray(".edu-timeline-item");
+      items.forEach((item) => {
+        const node = item.querySelector(".edu-timeline-node");
+        const date = item.querySelector(".edu-timeline-date");
+        const card = item.querySelector(".edu-timeline-card");
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: item,
+            start: "top 85%",
+            once: true,
+          },
+        });
+
+        if (node) {
+          tl.fromTo(
+            node,
+            { scale: 0.4, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: MOTION_DURATION.card,
+              ease: GSAP_EASE.ui,
+              clearProps: "transform,opacity",
+            },
+            0
+          );
+        }
+
+        if (card) {
+          tl.fromTo(
+            card,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: MOTION_DURATION.section,
+              ease: GSAP_EASE.ui,
+              clearProps: "transform,opacity",
+            },
+            0.05
+          );
+        }
+
+        if (date) {
+          tl.fromTo(
+            date,
+            { opacity: 0, y: 6 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: MOTION_DURATION.card,
+              ease: GSAP_EASE.micro,
+              clearProps: "transform,opacity",
+            },
+            0.14
+          );
+        }
+      });
+    }, timelineRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
 
   return (
     <section
@@ -33,29 +120,23 @@ export default function Education() {
             className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full"
             style={{ backgroundColor: "var(--border-subtle)" }}
           />
-          <Motion.div
+          <div
+            ref={railProgressRef}
             aria-hidden="true"
             style={{
-              scaleY: lineScaleY,
+              transform: prefersReducedMotion ? "scaleY(1)" : "scaleY(0)",
               background:
                 "linear-gradient(180deg, var(--accent-primary), var(--accent-secondary), var(--accent-highlight))",
             }}
-            className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full origin-top"
+            className="absolute left-2.5 sm:left-3.5 top-2 bottom-2 w-0.5 rounded-full origin-top will-change-transform"
           />
 
-          {EDUCATION_TIMELINE.map((edu, idx) => (
-            <Motion.div
-              key={edu.id}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.42, delay: idx * 0.06 }}
-              className="relative"
-            >
+          {EDUCATION_TIMELINE.map((edu) => (
+            <div key={edu.id} className="edu-timeline-item relative">
               {/* Timeline marker */}
               <span
                 aria-hidden="true"
-                className="absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full border-4 flex items-center justify-center"
+                className="edu-timeline-node absolute -left-[25px] sm:-left-[33px] top-7 w-4 h-4 rounded-full border-4 flex items-center justify-center"
                 style={{
                   backgroundColor: edu.priority
                     ? "var(--accent-primary)"
@@ -63,7 +144,7 @@ export default function Education() {
                   borderColor: "var(--bg-secondary)",
                 }}
               >
-                {edu.priority && (
+                {edu.priority && !prefersReducedMotion && (
                   <span
                     className="absolute inset-0 rounded-full animate-soft-ping"
                     style={{ backgroundColor: "var(--accent-primary)" }}
@@ -71,57 +152,58 @@ export default function Education() {
                 )}
               </span>
 
-              <SpotlightCard
-                hoverLift
-                as="article"
-                className={`group ${edu.priority ? "p-7 sm:p-8" : "p-5 sm:p-6"}`}
-                style={{
-                  borderColor: edu.priority
-                    ? "var(--accent-primary)"
-                    : "var(--border-subtle)",
-                }}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                  <div className="flex items-start gap-4">
-                    <span
-                      className="p-3 rounded-xl border shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110"
-                      style={{
-                        backgroundColor: "var(--bg-elevated)",
-                        borderColor: "var(--border-subtle)",
-                        color: edu.priority
-                          ? "var(--accent-primary)"
-                          : "var(--accent-highlight)",
-                      }}
-                    >
-                      <LuGraduationCap className={edu.priority ? "text-2xl" : "text-xl"} />
-                    </span>
+              <div className="edu-timeline-card">
+                <SpotlightCard
+                  hoverLift
+                  as="article"
+                  className={`group ${edu.priority ? "p-7 sm:p-8" : "p-5 sm:p-6"}`}
+                  style={{
+                    borderColor: edu.priority
+                      ? "var(--accent-primary)"
+                      : "var(--border-subtle)",
+                  }}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div className="flex items-start gap-4">
+                      <span
+                        className="p-3 rounded-xl border shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110"
+                        style={{
+                          backgroundColor: "var(--bg-elevated)",
+                          borderColor: "var(--border-subtle)",
+                          color: edu.priority
+                            ? "var(--accent-primary)"
+                            : "var(--accent-highlight)",
+                        }}
+                      >
+                        <LuGraduationCap className={edu.priority ? "text-2xl" : "text-xl"} />
+                      </span>
 
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <span
-                          className="font-mono-code text-xs px-2.5 py-0.5 rounded-full border font-medium"
-                          style={{
-                            backgroundColor: "var(--bg-elevated)",
-                            borderColor: "var(--border-subtle)",
-                            color: edu.priority
-                              ? "var(--accent-primary)"
-                              : "var(--accent-highlight)",
-                          }}
-                        >
-                          {edu.level}
-                        </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <span
+                            className="font-mono-code text-xs px-2.5 py-0.5 rounded-full border font-medium"
+                            style={{
+                              backgroundColor: "var(--bg-elevated)",
+                              borderColor: "var(--border-subtle)",
+                              color: edu.priority
+                                ? "var(--accent-primary)"
+                                : "var(--accent-highlight)",
+                            }}
+                          >
+                            {edu.level}
+                          </span>
 
-                        <span
-                          className="font-mono-code inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full border"
-                          style={{
-                            backgroundColor: "var(--bg-secondary)",
-                            borderColor: "var(--border-subtle)",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
-                          <LuCalendar className="text-xs" />
-                          <span>{edu.duration}</span>
-                        </span>
+                          <span
+                            className="edu-timeline-date font-mono-code inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full border"
+                            style={{
+                              backgroundColor: "var(--bg-secondary)",
+                              borderColor: "var(--border-subtle)",
+                              color: "var(--text-secondary)",
+                            }}
+                          >
+                            <LuCalendar className="text-xs" />
+                            <span>{edu.duration}</span>
+                          </span>
 
                         {edu.stream && (
                           <span
@@ -204,7 +286,8 @@ export default function Education() {
                   </div>
                 </div>
               </SpotlightCard>
-            </Motion.div>
+              </div>
+            </div>
           ))}
         </div>
       </div>
