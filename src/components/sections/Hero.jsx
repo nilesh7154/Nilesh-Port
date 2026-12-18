@@ -1,0 +1,424 @@
+import { useEffect, useRef } from "react";
+import { motion as Motion, useReducedMotion } from "framer-motion";
+import { FaGithub, FaJava, FaLinkedin, FaReact } from "react-icons/fa";
+import { SiPostgresql, SiSpringboot } from "react-icons/si";
+import {
+  LuArrowDown,
+  LuArrowRight,
+  LuDownload,
+  LuEye,
+  LuMapPin,
+  LuTerminal,
+} from "react-icons/lu";
+import { PROFILE } from "../../data/portfolioData";
+import MagneticButton from "../common/MagneticButton";
+
+function ConstellationCanvas() {
+  const canvasRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion) return undefined;
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    let animId;
+    let isVisible = true;
+    const isSmallScreen = window.innerWidth < 768;
+    const count = isSmallScreen ? 22 : 42;
+    const maxDist = isSmallScreen ? 105 : 135;
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = parent.clientWidth * dpr;
+      canvas.height = parent.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const parent = canvas.parentElement;
+    const width = () => parent?.clientWidth || 1000;
+    const height = () => parent?.clientHeight || 700;
+
+    const nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * width(),
+      y: Math.random() * height(),
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      r: Math.random() * 1.6 + 1,
+    }));
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    const draw = () => {
+      animId = requestAnimationFrame(draw);
+      if (!isVisible) return;
+
+      const w = width();
+      const h = height();
+      ctx.clearRect(0, 0, w, h);
+
+      const isLight = document.documentElement.classList.contains("light");
+      const dotColor = isLight ? "rgba(2, 132, 199, 0.38)" : "rgba(56, 189, 248, 0.45)";
+      const lineBase = isLight ? "2, 132, 199" : "56, 189, 248";
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = dotColor;
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const m = nodes[j];
+          const dx = n.x - m.x;
+          const dy = n.y - m.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < maxDist) {
+            const alpha = (1 - dist / maxDist) * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = `rgba(${lineBase}, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    };
+
+    animId = requestAnimationFrame(draw);
+    window.addEventListener("resize", resize);
+
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+      observer.disconnect();
+    };
+  }, [prefersReducedMotion]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 w-full h-full pointer-events-none"
+    />
+  );
+}
+
+const FLOATING_TECH = [
+  {
+    label: "Java 21",
+    icon: FaJava,
+    color: "#F59E0B",
+    pos: "top-6 -left-4 sm:-left-8",
+    delay: 0,
+  },
+  {
+    label: "Spring Boot",
+    icon: SiSpringboot,
+    color: "#2DD4BF",
+    pos: "top-16 -right-3 sm:-right-7",
+    delay: 0.7,
+  },
+  {
+    label: "React.js",
+    icon: FaReact,
+    color: "#38BDF8",
+    pos: "bottom-16 -left-3 sm:-left-7",
+    delay: 1.2,
+  },
+  {
+    label: "PostgreSQL",
+    icon: SiPostgresql,
+    color: "#8B5CF6",
+    pos: "bottom-5 -right-3 sm:-right-6",
+    delay: 1.8,
+  },
+];
+
+export default function Hero({ onNavigate, onOpenResume }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <section
+      id="home"
+      className="relative min-h-[calc(100vh-4.5rem)] flex items-center py-14 sm:py-20 px-4 sm:px-6 overflow-hidden bg-arch-grid"
+    >
+      <ConstellationCanvas />
+
+      {/* Ambient gradient lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 left-1/4 w-[460px] h-[460px] rounded-full blur-[120px] opacity-25"
+        style={{ background: "var(--accent-primary)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 right-1/5 w-[420px] h-[420px] rounded-full blur-[120px] opacity-20"
+        style={{ background: "var(--accent-secondary)" }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+        {/* Left: Engineering Introduction */}
+        <div className="lg:col-span-7 space-y-6">
+          <Motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            <span
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border"
+              style={{
+                backgroundColor: "var(--card-glass)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--accent-highlight)",
+              }}
+            >
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: "var(--accent-highlight)" }}
+              />
+              {PROFILE.availability}
+            </span>
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border"
+              style={{
+                backgroundColor: "var(--card-glass)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <LuMapPin style={{ color: "var(--accent-primary)" }} />
+              {PROFILE.location}
+            </span>
+          </Motion.div>
+
+          <Motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.06 }}
+            className="space-y-3"
+          >
+            <h1
+              className="font-heading text-fluid-hero font-bold tracking-tight"
+              style={{ color: "var(--text-primary)" }}
+            >
+              Hi, I&apos;m{" "}
+              <span className="gradient-text-brand">{PROFILE.shortName}.</span>
+            </h1>
+
+            <p
+              className="font-heading text-lg sm:text-2xl font-semibold"
+              style={{ color: "var(--text-primary)" }}
+            >
+              {PROFILE.roleTitle}
+            </p>
+          </Motion.div>
+
+          <Motion.p
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="text-base sm:text-lg max-w-2xl leading-relaxed"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            {PROFILE.heroDescription}
+          </Motion.p>
+
+          {/* Terminal Role Bar */}
+          <Motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.16 }}
+            className="inline-flex flex-wrap items-center gap-2 px-4 py-2 rounded-xl border font-mono-code text-xs"
+            style={{
+              backgroundColor: "var(--bg-secondary)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--text-secondary)",
+            }}
+          >
+            <LuTerminal style={{ color: "var(--accent-primary)" }} />
+            <span style={{ color: "var(--accent-highlight)" }}>stack:</span>
+            <span>Java 21 · Spring Boot 3 · Spring Security · React.js · PostgreSQL / MySQL</span>
+          </Motion.div>
+
+          {/* Primary Actions */}
+          <Motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="flex flex-wrap items-center gap-3 pt-1"
+          >
+            <MagneticButton>
+              <button
+                type="button"
+                onClick={() => onNavigate("projects")}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-slate-950 shadow-lg cursor-pointer transition hover:opacity-95 active:scale-[0.98]"
+                style={{
+                  background:
+                    "linear-gradient(120deg, var(--accent-primary), var(--accent-highlight))",
+                }}
+              >
+                <span>View Projects</span>
+                <LuArrowRight />
+              </button>
+            </MagneticButton>
+
+            <MagneticButton>
+              <a
+                href={PROFILE.resumeUrl}
+                download={PROFILE.resumeFilename}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm border transition hover:opacity-90 active:scale-[0.98]"
+                style={{
+                  backgroundColor: "var(--card-glass)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+              >
+                <LuDownload style={{ color: "var(--accent-primary)" }} />
+                <span>Download Resume</span>
+              </a>
+            </MagneticButton>
+
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="inline-flex items-center gap-1.5 px-4 py-3.5 rounded-xl text-sm font-medium border cursor-pointer transition hover:opacity-90"
+              style={{
+                backgroundColor: "transparent",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <LuEye />
+              <span>Preview PDF</span>
+            </button>
+          </Motion.div>
+
+          {/* GitHub & LinkedIn quick links */}
+          <Motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            className="flex flex-wrap items-center gap-4 pt-1"
+          >
+            <a
+              href={PROFILE.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <FaGithub className="text-lg" style={{ color: "var(--text-primary)" }} />
+              <span>github.com/{PROFILE.githubUsername}</span>
+            </a>
+
+            <span style={{ color: "var(--border-subtle)" }}>•</span>
+
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium transition hover:opacity-80"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              <FaLinkedin className="text-lg" style={{ color: "var(--accent-primary)" }} />
+              <span>linkedin.com/in/rathod-nilesh7154</span>
+            </a>
+          </Motion.div>
+        </div>
+
+        {/* Right: Portrait + Floating Tech Badges */}
+        <Motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, delay: 0.1 }}
+          className="lg:col-span-5 flex justify-center"
+        >
+          <div className="relative w-64 sm:w-72 md:w-80">
+            {/* Soft gradient halo */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-3 rounded-3xl opacity-35 blur-2xl"
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))",
+              }}
+            />
+
+            <div
+              className="relative rounded-3xl p-2 border shadow-2xl"
+              style={{
+                backgroundColor: "var(--bg-card)",
+                borderColor: "var(--border-subtle)",
+              }}
+            >
+              <img
+                src={PROFILE.portraitWebp}
+                alt={PROFILE.name}
+                width={640}
+                height={962}
+                fetchPriority="high"
+                className="w-full h-[350px] sm:h-[400px] object-cover rounded-2xl"
+              />
+            </div>
+
+            {FLOATING_TECH.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Motion.div
+                  key={item.label}
+                  animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                  transition={{
+                    duration: 4.5,
+                    delay: item.delay,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className={`hidden sm:flex absolute ${item.pos} items-center gap-2 px-3 py-2 rounded-xl border shadow-lg backdrop-blur-md`}
+                  style={{
+                    backgroundColor: "var(--card-glass)",
+                    borderColor: "var(--border-subtle)",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  <Icon className="text-base shrink-0" style={{ color: item.color }} />
+                  <span className="font-mono-code text-xs font-medium">{item.label}</span>
+                </Motion.div>
+              );
+            })}
+          </div>
+        </Motion.div>
+      </div>
+
+      {/* Scroll indicator */}
+      <button
+        type="button"
+        onClick={() => onNavigate("about")}
+        aria-label="Scroll to About section"
+        className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 items-center gap-2 font-mono-code text-xs uppercase tracking-widest cursor-pointer transition hover:opacity-80"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        <span>Scroll</span>
+        <LuArrowDown style={{ color: "var(--accent-primary)" }} />
+      </button>
+    </section>
+  );
+}

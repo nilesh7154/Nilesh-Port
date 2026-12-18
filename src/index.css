@@ -1,62 +1,156 @@
 @import "tailwindcss";
 
+:root {
+  --bg-main: #070b14;
+  --bg-secondary: #0b1220;
+  --bg-card: #111827;
+  --bg-elevated: #172033;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #8b5cf6;
+  --accent-highlight: #2dd4bf;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-subtle: #243247;
+  --glass-bg: rgba(11, 18, 32, 0.78);
+  --card-glass: rgba(17, 24, 39, 0.78);
+  --grid-line: rgba(56, 189, 248, 0.055);
+  --spotlight-color: rgba(56, 189, 248, 0.14);
+}
+
+html.light {
+  --bg-main: #f8fafc;
+  --bg-secondary: #eef2f7;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --accent-primary: #0284c7;
+  --accent-secondary: #7c3aed;
+  --accent-highlight: #0d9488;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #cbd5e1;
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  --card-glass: rgba(255, 255, 255, 0.9);
+  --grid-line: rgba(2, 132, 199, 0.06);
+  --spotlight-color: rgba(2, 132, 199, 0.1);
+}
+
 html {
   scroll-behavior: smooth;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #030712;
-  color: #e5e7eb;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes floatSlow {
+.font-heading {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Fluid Typography Helpers */
+.text-fluid-hero {
+  font-size: clamp(2.15rem, 4.2vw, 3.85rem);
+  line-height: 1.08;
+}
+
+.text-fluid-section {
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.18;
+}
+
+/* Architectural Grid & Noise Surface */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-noise-overlay {
+  background-image: radial-gradient(var(--grid-line) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Surface & Border Utilities */
+.surface-card {
+  background-color: var(--card-glass);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.gradient-text-brand {
+  background: linear-gradient(120deg, var(--accent-primary), var(--accent-secondary) 55%, var(--accent-highlight));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle keyframes */
+@keyframes floatGentle {
   0%, 100% {
-    transform: translateY(0px) translateX(0px);
+    transform: translateY(0px);
   }
   50% {
-    transform: translateY(-12px) translateX(6px);
+    transform: translateY(-8px);
   }
 }
 
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 12px rgba(6, 182, 212, 0.35), 0 0 28px rgba(6, 182, 212, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 22px rgba(6, 182, 212, 0.75), 0 0 46px rgba(56, 189, 248, 0.45);
-  }
-}
-
-@keyframes shimmerSweep {
+@keyframes dataPulse {
   0% {
-    transform: translateX(-120%);
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
   }
   100% {
-    transform: translateX(120%);
+    transform: translateX(220%);
+    opacity: 0;
   }
 }
 
-@keyframes gradientShift {
-  0%, 100% {
-    background-position: 0% 50%;
+.animate-float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+.animate-data-pulse {
+  animation: dataPulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% {
-    background-position: 100% 50%;
+  .animate-float-gentle,
+  .animate-data-pulse {
+    animation: none !important;
   }
-}
-
-.animate-float-slow {
-  animation: floatSlow 5s ease-in-out infinite;
-}
-
-.glow-animation {
-  animation: pulseGlow 3s ease-in-out infinite;
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradientShift 6s ease infinite;
 }

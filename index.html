@@ -1,18 +1,124 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpg" href="/Image/icon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nilesh Vasant Rathod | Java Full Stack Developer</title>
-   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GNQN4V4YFF"></script>
+    <title>Nilesh Rathod | Java Full Stack Developer &amp; Software Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Nilesh Vasant Rathod, a Java Full Stack Developer & Software Engineer specializing in Java, Spring Boot, Spring Security, Hibernate/JPA, React.js, PostgreSQL, and MySQL."
+    />
+    <meta name="author" content="Nilesh Vasant Rathod" />
+    <meta name="theme-color" content="#070B14" />
+    <link rel="canonical" href="https://nilesh-port.vercel.app/" />
+    <link rel="icon" type="image/jpeg" href="/Image/icon.jpg" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nilesh Rathod Portfolio" />
+    <meta property="og:url" content="https://nilesh-port.vercel.app/" />
+    <meta
+      property="og:title"
+      content="Nilesh Rathod | Java Full Stack Developer & Software Engineer"
+    />
+    <meta
+      property="og:description"
+      content="Explore full-stack Java, Spring Boot, and React.js projects including Medi-Connect, PeopleDesk, and EventPulse."
+    />
+    <meta
+      property="og:image"
+      content="https://nilesh-port.vercel.app/og-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Nilesh Rathod | Java Full Stack Developer & Software Engineer"
+    />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Nilesh Rathod — Java, Spring Boot, REST APIs, React.js, PostgreSQL & MySQL."
+    />
+    <meta
+      name="twitter:image"
+      content="https://nilesh-port.vercel.app/og-preview.png"
+    />
+
+    <!-- Typography: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Zero-flash theme initialization -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-GNQN4V4YFF');
+      (function () {
+        try {
+          var saved = localStorage.getItem("portfolio-theme");
+          var theme = saved === "light" ? "light" : "dark";
+          var root = document.documentElement;
+          root.classList.remove("dark", "light");
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+        } catch (_) {}
+      })();
     </script>
 
+    <!-- Structured Data (Person Schema) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Nilesh Vasant Rathod",
+        "alternateName": "Nilesh Rathod",
+        "url": "https://nilesh-port.vercel.app/",
+        "image": "https://nilesh-port.vercel.app/optimized/profile-hero.webp",
+        "jobTitle": "Java Full Stack Developer & Software Engineer",
+        "email": "mailto:rathodnilesh7154@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Mumbai",
+          "addressRegion": "Maharashtra",
+          "addressCountry": "IN"
+        },
+        "alumniOf": {
+          "@type": "EducationalOrganization",
+          "name": "Shri Jaykumar Rawal Institute of Technology, Dondaicha"
+        },
+        "knowsAbout": [
+          "Java",
+          "Spring Boot",
+          "Spring Security",
+          "Hibernate",
+          "JPA",
+          "RESTful APIs",
+          "React.js",
+          "PostgreSQL",
+          "MySQL"
+        ],
+        "sameAs": [
+          "https://github.com/nilesh7154",
+          "https://www.linkedin.com/in/rathod-nilesh7154/",
+          "https://www.hackerrank.com/profile/rathodnilesh7154"
+        ]
+      }
+    </script>
+
+    <!-- Non-blocking Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GNQN4V4YFF"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-GNQN4V4YFF");
+    </script>
   </head>
   <body>
     <div id="root"></div>
